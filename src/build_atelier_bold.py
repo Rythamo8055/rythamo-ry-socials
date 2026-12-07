@@ -9,35 +9,41 @@ from build_formal_vectors import build_ribbon_svg_path
 
 
 def specs_04_bold(eye_pad=0.0, y_pad=0.0):
-    """Exact 04B_atelier Bezier spine with tuned counter opening for thick bold strokes."""
-    dx, dy = -2.0, -4.0
-    # Widen horizontal left eyelet & upper y loop proportionally so heavy ink never pinches counters
+    """Exact 04B_atelier Bezier spine with open R-to-y channel separation & refined C1-smooth join bridge.
+
+    Permanent Rule: R ('ar') and y stay linked cleanly via the bottom R->y bridge while maintaining
+    deliberate breathing space between R's right outer bowl and y's upper-right loop.
+    """
+    dx, dy = -11.0, -4.0
     eye_bot = -14.0 + eye_pad * 0.55
     eye_top = -48.0 - eye_pad * 0.55
     eye_left = -104.0 - eye_pad * 0.45
 
-    y_rx = 94.0 + y_pad * 0.50
-    y_lx = 60.0 - y_pad * 0.50
+    y_shift = 24.0
+    y_top = -54.0
+    y_lx = (60.0 + y_shift) - y_pad * 0.35
+    y_rx = (94.0 + y_shift) + y_pad * 0.50
 
     stem = [((-46 + dx, -108 + dy), (-46 + dx, -60 + dy), (-46 + dx, -12 + dy), (-45 + dx, 36 + dy))]
 
+    # Slightly tighter R bowl (right shoulder at x=34) leaves ~24px clear breathing room before y loop
     crown_eyelet = [
         ((-78 + dx, -86 + dy), (-94 + dx, -68 + dy), (-126 + dx, -80 + dy), (-124 + dx, -112 + dy)),
-        ((-124 + dx, -112 + dy), (-122 + dx, -158 + dy), (-50 + dx, -176 + dy), (18 + dx, -170 + dy)),
-        ((18 + dx, -170 + dy), (58 + dx, -166 + dy), (62 + dx, -98 + dy), (44 + dx, -66 + dy)),
-        ((44 + dx, -66 + dy), (22 + dx, -32 + dy), (-32 + dx, eye_bot + dy), (-80 + dx, eye_bot + dy)),
+        ((-124 + dx, -112 + dy), (-122 + dx, -158 + dy), (-50 + dx, -176 + dy), (14 + dx, -170 + dy)),
+        ((14 + dx, -170 + dy), (44 + dx, -165 + dy), (48 + dx, -102 + dy), (31 + dx, -66 + dy)),
+        ((31 + dx, -66 + dy), (10 + dx, -34 + dy), (-32 + dx, eye_bot + dy), (-80 + dx, eye_bot + dy)),
         ((-80 + dx, eye_bot + dy), (eye_left + dx, eye_bot + dy), (eye_left + dx, eye_top + dy), (-64 + dx, eye_top + dy)),
         ((-64 + dx, eye_top + dy), (-34 + dx, eye_top + dy), (-18 + dx, -22 + dy), (-6 + dx, 2 + dy)),
     ]
 
-    # Slightly fuller lower teardrop interior width cleanly balanced against bold stroke
+    # Tangent-continuous R->y valley bridge into open right y loop, deep teardrop & sweeping exit flick
     valley_y = [
-        ((-6 + dx, 2 + dy), (6 + dx, 26 + dy), (26 + dx, 42 + dy), (56 + dx, 34 + dy)),
-        ((56 + dx, 34 + dy), (78 + dx, 28 + dy), (y_rx + dx + 4, -20 + dy), (y_rx + dx, -48 + dy)),
-        ((y_rx + dx, -48 + dy), (y_rx + dx - 2, -68 + dy), (y_lx + dx + 4, -68 + dy), (y_lx + dx, -44 + dy)),
-        ((y_lx + dx, -44 + dy), (y_lx + dx - 2, -12 + dy), (80 + dx, 18 + dy), (56 + dx, 114 + dy)),
-        ((56 + dx, 114 + dy), (36 + dx, 178 + dy), (4 + dx, 186 + dy), (-2 + dx, 152 + dy)),
-        ((-2 + dx, 152 + dy), (-6 + dx, 118 + dy), (28 + dx, 56 + dy), (126 + dx, -36 + dy)),
+        ((-6 + dx, 2 + dy), (6 + dx, 26 + dy), (32 + y_shift * 0.35 + dx, 38 + dy), (58 + y_shift * 0.80 + dx, 31 + dy)),
+        ((58 + y_shift * 0.80 + dx, 31 + dy), (82 + y_shift * 0.90 + dx, 20 + dy), (y_rx + dx + 4, y_top + 26 + dy), (y_rx + dx, y_top + 10 + dy)),
+        ((y_rx + dx, y_top + 10 + dy), (y_rx + dx - 3, y_top - 12 + dy), (y_lx + dx + 5, y_top - 12 + dy), (y_lx + dx, y_top + 14 + dy)),
+        ((y_lx + dx, y_top + 14 + dy), (y_lx + dx - 2, -10 + dy), (80 + y_shift * 0.65 + dx, 22 + dy), (58 + y_shift * 0.55 + dx, 114 + dy)),
+        ((58 + y_shift * 0.55 + dx, 114 + dy), (38 + y_shift * 0.45 + dx, 178 + dy), (6 + y_shift * 0.35 + dx, 186 + dy), (0 + y_shift * 0.35 + dx, 152 + dy)),
+        ((0 + y_shift * 0.35 + dx, 152 + dy), (-4 + y_shift * 0.35 + dx, 118 + dy), (38 + y_shift * 0.65 + dx, 54 + dy), (144 + dx, -34 + dy)),
     ]
     return stem, crown_eyelet, valley_y
 
@@ -65,7 +71,6 @@ def main():
     out_dir = '/home/rythamo/.gemini/antigravity/scratch/m3-socials-kit/assets/atelier_bold_svgs'
     os.makedirs(out_dir, exist_ok=True)
 
-    # 4 progressive big + bold refinements of 04B_atelier
     tiers = {
         '04B_bold_1_medium': {
             'drawScale': 1.15,
