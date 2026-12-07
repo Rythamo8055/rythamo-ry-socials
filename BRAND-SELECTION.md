@@ -1,43 +1,54 @@
 # Rythamo (`Ry`) — Final Selected Banners & Logos
 
-Dual flagship sets featuring **both finalized 4K banners** (`C1` & `D2`) paired with **both finalized logos** (`V3 Mezzotint 12-Petal Cookie` & `8-Petal Thermal Flower`), plus standalone flower-free stamps.
+Showcase featuring your **polished hollow `M4` Arch Dome cursive banners** in both **`01-E1` (`Pacifico` + Clean Lift)** and **`08-E4` (`Sweety Rasty` + Royal Indigo Depth)** — plus the classic boxed `C1` / `D2` editions — paired seamlessly with **both finalized logos** (`V3 Mezzotint 12-Petal Cookie` & `8-Petal Thermal Flower`) and flower-free stamps.
 
 ---
 
-## Banner 1 + Logo 1: `C1` Mezzotint Arch Tunnel × `V3` Mezzotint Cookie (`12-Petal`)
+## Edition 1 (`01-E1`) — Polished `M4` Arch Dome × `Pacifico` Clean Floating Lift
 
-> Electric indigo-to-gold stippled field, concentric `M3.squircle` tunnel rings, `#FFE23B` GitHub highlight bar, floating tech vector icons, and matching `V3` 12-petal `M3.cookie` avatar (`#FFE08A` thin gold outline).
+### Banner 1A: `C1_M4` Mezzotint Arch Dome × `V3` Mezzotint Cookie (`12-Petal`)
 
-<img src="./final/youtube/C1_final_4k_yt_under6mb.jpg" alt="C1 Final 4K Banner (3840x2160)" width="100%" />
+> Full-bleed WebGL2 indigo-to-gold stippled field flowing through a hollow crystal-glazed `M4` Arch Dome bezel (zero black block), flowing **`Pacifico`** cursive `Rythamo` (`01-E1` clean lift), `#FFE23B` `@Rythamo8055` badge + frosted `AI SYSTEMS · CODE · MOTION` pill, and matching **`V3` 12-petal** seal inside clean `M3.squircle` rings.
 
-| Asset | Resolution | File |
+<img src="./final/youtube/C1_M4_polished_01E1_4k_yt_under6mb.jpg" alt="C1 M4 Polished 01-E1 Banner (3840x2160)" width="100%" />
+
+### Banner 1B: `D2_M4` Thermal Arch Dome × `8-Petal Thermal Flower`
+
+<img src="./final/youtube/D2_M4_polished_01E1_2560x1440.png" alt="D2 M4 Polished 01-E1 Banner (2560x1440)" width="100%" />
+
+| Export | `C1_M4` (`V3` Cookie-12) | `D2_M4` (`8-Petal` Flower) |
 |---|---|---|
-| **Selected Logo #1 (`V3`)** | `2048×2048` Lossless RGB PNG | [`final/logos/avatar_mezzotint_cookie12_2048.png`](./final/logos/avatar_mezzotint_cookie12_2048.png) |
-| **Banner `C1` (4K Master)** | `3840×2160` Lossless RGB PNG | [`final/youtube/C1_final_4k.png`](./final/youtube/C1_final_4k.png) |
-| **Banner `C1` (YouTube `<6MB`)** | `3840×2160` High-Quality JPG | [`final/youtube/C1_final_4k_yt_under6mb.jpg`](./final/youtube/C1_final_4k_yt_under6mb.jpg) |
-| **Banner `C1` (`2560×1440`)** | `2560×1440` RGB PNG | [`final/youtube/C1_final_2560x1440.png`](./final/youtube/C1_final_2560x1440.png) |
-| **Social / GitHub Header** | `3000×1000` RGB PNG | [`final/youtube/C1_social_3000x1000.png`](./final/youtube/C1_social_3000x1000.png) |
+| **4K Master PNG (`3840×2160`)** | [`C1_M4_polished_01E1_4k.png`](./final/youtube/C1_M4_polished_01E1_4k.png) | [`D2_M4_polished_01E1_4k.png`](./final/youtube/D2_M4_polished_01E1_4k.png) |
+| **YouTube Studio (`< 6 MB`)** | [`C1_M4_polished_01E1_4k_yt_under6mb.jpg`](./final/youtube/C1_M4_polished_01E1_4k_yt_under6mb.jpg) | [`D2_M4_polished_01E1_4k_yt_under6mb.png`](./final/youtube/D2_M4_polished_01E1_4k_yt_under6mb.png) · [`JPG`](./final/youtube/D2_M4_polished_01E1_4k_yt_under6mb.jpg) |
+| **`2560×1440` PNG** | [`C1_M4_polished_01E1_2560x1440.png`](./final/youtube/C1_M4_polished_01E1_2560x1440.png) | [`D2_M4_polished_01E1_2560x1440.png`](./final/youtube/D2_M4_polished_01E1_2560x1440.png) |
+| **Social Header (`3000×1000`)** | [`C1_M4_polished_01E1_social_3000x1000.png`](./final/youtube/C1_M4_polished_01E1_social_3000x1000.png) | [`D2_M4_polished_01E1_social_3000x1000.png`](./final/youtube/D2_M4_polished_01E1_social_3000x1000.png) |
+| **Desktop Channel Preview** | [`C1_M4_polished_01E1_desktop_mockup.png`](./final/youtube/C1_M4_polished_01E1_desktop_mockup.png) | [`D2_M4_polished_01E1_desktop_mockup.png`](./final/youtube/D2_M4_polished_01E1_desktop_mockup.png) |
 
 ---
 
-## Banner 2 + Logo 2: `D2` Thermal Slanted Plate × `8-Petal Thermal Flower`
+## Edition 2 (`08-E4`) — Polished `M4` Arch Dome × `Sweety Rasty` Royal Indigo Depth
 
-> Brushed infrared thermal field, angled obsidian `M3.slanted` plate with champagne rim, recessed milled inner portal trimmed with a thin `3.2px` `#FFE08A` gold line, floating neon tech icons, and the locked 8-petal `M3.flower` avatar (`04B_bold_2_hero`).
+### Banner 2A: `C1_M4` Mezzotint Arch Dome (`08-E4`) × `V3` Mezzotint Cookie
 
-<img src="./final/youtube/D2_thermal_slanted_icons_2560x1440.png" alt="D2 Thermal Slanted Final Banner (2560x1440)" width="100%" />
+> Expressive **`Sweety Rasty`** script with zero-red **Royal Indigo Depth (`E4`)** inside the hollow diamond-cut champagne-gold `M4` Arch Dome frame.
 
-| Asset | Resolution | File |
+<img src="./final/youtube/C1_M4_polished_4k_yt_under6mb.jpg" alt="C1 M4 Polished 08-E4 Banner (3840x2160)" width="100%" />
+
+### Banner 2B: `D2_M4` Thermal Arch Dome (`08-E4`) × `8-Petal Thermal Flower`
+
+<img src="./final/youtube/D2_M4_polished_2560x1440.png" alt="D2 M4 Polished 08-E4 Banner (2560x1440)" width="100%" />
+
+| Export | `C1_M4` (`08-E4`) | `D2_M4` (`08-E4`) |
 |---|---|---|
-| **Selected Logo #2 (4K)** | `4096×4096` Lossless RGB PNG | [`final/logos/avatar_flower_4096.png`](./final/logos/avatar_flower_4096.png) |
-| **Selected Logo #2 (2K)** | `2048×2048` Lossless RGB PNG | [`final/logos/avatar_flower_2048.png`](./final/logos/avatar_flower_2048.png) |
-| **Banner `D2` (4K Master)** | `3840×2160` Lossless RGB PNG | [`final/youtube/D2_thermal_slanted_icons_4k.png`](./final/youtube/D2_thermal_slanted_icons_4k.png) |
-| **Banner `D2` (YouTube `<6MB`)** | `3840×2160` PNG (`< 6 MB`) | [`final/youtube/D2_thermal_slanted_icons_4k_yt_under6mb.png`](./final/youtube/D2_thermal_slanted_icons_4k_yt_under6mb.png) |
-| **Banner `D2` (`2560×1440`)** | `2560×1440` Lossless PNG | [`final/youtube/D2_thermal_slanted_icons_2560x1440.png`](./final/youtube/D2_thermal_slanted_icons_2560x1440.png) |
-| **Social / GitHub Header** | `3000×1000` RGB PNG | [`final/youtube/D2_social_3000x1000.png`](./final/youtube/D2_social_3000x1000.png) |
+| **4K Master PNG (`3840×2160`)** | [`C1_M4_polished_4k.png`](./final/youtube/C1_M4_polished_4k.png) | [`D2_M4_polished_4k.png`](./final/youtube/D2_M4_polished_4k.png) |
+| **YouTube Studio (`< 6 MB`)** | [`C1_M4_polished_4k_yt_under6mb.jpg`](./final/youtube/C1_M4_polished_4k_yt_under6mb.jpg) | [`D2_M4_polished_4k_yt_under6mb.png`](./final/youtube/D2_M4_polished_4k_yt_under6mb.png) · [`JPG`](./final/youtube/D2_M4_polished_4k_yt_under6mb.jpg) |
+| **`2560×1440` PNG** | [`C1_M4_polished_2560x1440.png`](./final/youtube/C1_M4_polished_2560x1440.png) | [`D2_M4_polished_2560x1440.png`](./final/youtube/D2_M4_polished_2560x1440.png) |
+| **Social Header (`3000×1000`)** | [`C1_M4_polished_social_3000x1000.png`](./final/youtube/C1_M4_polished_social_3000x1000.png) | [`D2_M4_polished_social_3000x1000.png`](./final/youtube/D2_M4_polished_social_3000x1000.png) |
+| **Desktop Channel Preview** | [`C1_M4_polished_desktop_mockup.png`](./final/youtube/C1_M4_polished_desktop_mockup.png) | [`D2_M4_polished_desktop_mockup.png`](./final/youtube/D2_M4_polished_desktop_mockup.png) |
 
 ---
 
-## Side-by-Side Comparison of Both Final Logos & Both Banners
+## Both Final Logos, Stamps & Previous Boxed `C1` / `D2` Editions
 
 <div align="center">
 <table>
@@ -45,23 +56,19 @@ Dual flagship sets featuring **both finalized 4K banners** (`C1` & `D2`) paired 
 <td align="center" width="50%">
 <img src="./final/logos/avatar_mezzotint_cookie12_2048.png" alt="Logo 1: V3 Mezzotint Cookie" width="320" /><br/>
 <b>Logo #1 — <code>V3_mezzotint_cookie12</code></b><br/>
-Pairs seamlessly with Banner <b>C1</b>
+Pairs seamlessly with <b><code>C1_M4</code></b>
 </td>
 <td align="center" width="50%">
 <img src="./final/logos/avatar_flower_2048.png" alt="Logo 2: 8-Petal Thermal Flower" width="320" /><br/>
 <b>Logo #2 — <code>avatar_flower</code> (8-Petal)</b><br/>
-Pairs seamlessly with Banner <b>D2</b>
-</td>
-</tr>
-<tr>
-<td align="center" colspan="2">
-<img src="./final/youtube/C1_social_3000x1000.png" alt="C1 Social Banner" width="49%" />
-<img src="./final/youtube/D2_social_3000x1000.png" alt="D2 Social Banner" width="49%" />
+Pairs seamlessly with <b><code>D2_M4</code></b>
 </td>
 </tr>
 </table>
 </div>
 
-### Standalone Flower-Free Stamps & M3 Shape/Gold Variations
+### Classic Boxed Editions (`Archivo Black 3D`), Stamps & Explorations
+- **Classic `C1` Boxed Mezzotint:** [`4K PNG`](./final/youtube/C1_final_4k.png) · [`< 6 MB JPG`](./final/youtube/C1_final_4k_yt_under6mb.jpg) · [`2560×1440`](./final/youtube/C1_final_2560x1440.png) · [`3000×1000`](./final/youtube/C1_social_3000x1000.png)
+- **Classic `D2` Boxed Slanted Thermal:** [`4K PNG`](./final/youtube/D2_thermal_slanted_icons_4k.png) · [`< 6 MB PNG`](./final/youtube/D2_thermal_slanted_icons_4k_yt_under6mb.png) · [`2560×1440`](./final/youtube/D2_thermal_slanted_icons_2560x1440.png) · [`3000×1000`](./final/youtube/D2_social_3000x1000.png)
 - **Stamps (No Flower):** [`stamps_4up.png`](./final/logos/stamps_4up.png) · [`Thermal Transparent`](./final/logos/stamp_thermal_transparent_2048.png) · [`Dark Transparent`](./final/logos/stamp_dark_transparent_2048.png) · [`Gold Transparent`](./final/logos/stamp_gold_transparent_2048.png) · [`Dark SVG`](./final/logos/ry_stamp_dark.svg) · [`Gold SVG`](./final/logos/ry_stamp_gold.svg)
-- **All 9 Gold & M3 Shape Explorations:** [`logo_variations_9up.png`](./iterations/logos/04_m3_shape_and_gold/logo_variations_9up.png)
+- **Exploration Boards:** [`cursive_options_12up.png`](./iterations/banners/v5_open_cursive_m4/cursive_options_12up.png) · [`cursive_zero_red_elevations_12up.png`](./iterations/banners/v5_open_cursive_m4/cursive_zero_red_elevations_12up.png) · [`banners_selected_6up.png`](./iterations/banners/v5_open_cursive_m4/banners_selected_6up.png) · [`m3_outline_shapes_8up.png`](./iterations/banners/v5_open_cursive_m4/m3_outline_shapes_8up.png) · [`logo_variations_9up.png`](./iterations/logos/04_m3_shape_and_gold/logo_variations_9up.png)

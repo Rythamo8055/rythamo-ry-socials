@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rythamo — Selected Open-Field Cursive 4K Banners (08-E4, 01-E1, 08-E1)</title>
+<style>
+  @font-face {
+    font-family: 'F01_Pacifico';
+    src: url('../assets/cursive_options/Pacifico-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'F08_Sweety';
+    src: url('../assets/cursive_options/Sweety Rasty.otf') format('opentype');
+    font-weight: 400;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'ArchivoVar';
+    src: url('../assets/Archivo-Variable.ttf') format('truetype-variations');
+    font-weight: 100 900;
+    font-display: block;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #090b15; display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<canvas id="c" width="3840" height="2160"></canvas>
+<script src="./lib/m3.js"></script>
+<script src="./lib/grain-shaders.js"></script>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const bgCanvas = document.createElement('canvas');
+const bgCtx = bgCanvas.getContext('2d');
+const plate = document.createElement('canvas');
+const pctx = plate.getContext('2d');
+const glyphCanvas = document.createElement('canvas');
+const gctx = glyphCanvas.getContext('2d');
+
+let darkGrainTile = null;
+function getDarkGrainTile() {
+  if (darkGrainTile) return darkGrainTile;
+  const S = 240;
+  darkGrainTile = document.createElement('canvas');
+  darkGrainTile.width = darkGrainTile.height = S;
+  const tctx = darkGrainTile.getContext('2d');
+  const img = tctx.createImageData(S, S);
+  let seed = 0x5c4d3b2a;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let i = 0; i < img.data.length; i += 4) {
+    const r = rnd();
+    if (r > 0.84) { img.data[i] = 94; img.data[i + 1] = 90; img.data[i + 2] = 104; }
+    else if (r < 0.24) { img.data[i] = 32; img.data[i + 1] = 30; img.data[i + 2] = 40; }
+    else { img.data[i] = 9; img.data[i + 1] = 11; img.data[i + 2] = 21; }
+    img.data[i + 3] = 255;
+  }
+  tctx.putImageData(img, 0, 0);
+  return darkGrainTile;
+}
+
+function setSize(W, H) {
+  canvas.width = bgCanvas.width = plate.width = glyphCanvas.width = W;
+  canvas.height = bgCanvas.height = plate.height = glyphCanvas.height = H;
+}
+
+function renderShaderField(targetCtx, W, H, modeIndex, seed = 11.4, time = 0.58) {
+  const { renderField } = globalThis.GrainShaders;
+  const refW = Math.min(W, 2048);
+  const refH = Math.round(H * (refW / W));
+  renderField(bgCtx, refW, refH, modeIndex, { seed, time, grainFps: 0 });
+  targetCtx.save();
+  targetCtx.imageSmoothingEnabled = true;
+  targetCtx.imageSmoothingQuality = 'high';
+  targetCtx.drawImage(bgCanvas, 0, 0, refW, refH, 0, 0, W, H);
+  targetCtx.restore();
+}
+
+function drawVectorRy(targetCtx, paths, cx, cy, scale) {
+  const W = targetCtx.canvas.width;
+  const H = targetCtx.canvas.height;
+  gctx.clearRect(0, 0, W, H);
+  gctx.save();
+  gctx.translate(cx, cy);
+  gctx.scale(scale, scale);
+  gctx.translate(-220, -220);
+  gctx.fillStyle = '#FFFFFF';
+  for (const d of paths) gctx.fill(new Path2D(d), 'nonzero');
+  gctx.restore();
+
+  gctx.save();
+  gctx.globalCompositeOperation = 'source-atop';
+  const pat = gctx.createPattern(getDarkGrainTile(), 'repeat');
+  if (pat.setTransform && typeof DOMMatrix !== 'undefined') {
+    pat.setTransform(new DOMMatrix().scale(Math.max(0.5, scale * 0.72)));
+  }
+  gctx.fillStyle = pat;
+  gctx.fillRect(0, 0, W, H);
+  gctx.restore();
+  targetCtx.drawImage(glyphCanvas, 0, 0);
+}
+
+// Render selected cursive styles with clean zero-red elevations (E1 clean float, E4 royal indigo depth)
+function drawSelectedCursive4K(targetCtx, str, x, y, opts) {
+  const {
+    family,
+    faceSizePx,
+    elevKey,
+    unit = 1.0,
+    rot = -0.022,
+  } = opts;
+
+  targetCtx.save();
+  targetCtx.translate(x, y);
+  targetCtx.rotate(rot);
+  targetCtx.font = `400 ${faceSizePx}px ${family}, cursive`;
+  targetCtx.textAlign = 'left';
+  targetCtx.textBaseline = 'middle';
+  if ('letterSpacing' in targetCtx) targetCtx.letterSpacing = '0px';
+
+  if (elevKey === 'E1') {
+    // E1: Smooth floating stationery elevation — diffused ambient cast shadow, zero 3D block wall
+    targetCtx.save();
+    targetCtx.shadowColor = 'rgba(5, 7, 18, 0.84)';
+    targetCtx.shadowBlur = Math.round(faceSizePx * 0.25);
+    targetCtx.shadowOffsetX = 0;
+    targetCtx.shadowOffsetY = Math.round(faceSizePx * 0.14);
+    targetCtx.lineJoin = 'round';
+    targetCtx.lineWidth = Math.max(6.0, faceSizePx * 0.032);
+    targetCtx.strokeStyle = 'rgba(10, 12, 26, 0.72)';
+    targetCtx.strokeText(str, 0, 0);
+    targetCtx.fillStyle = '#0A0D1E';
+    targetCtx.fillText(str, 0, 0);
+    targetCtx.restore();
+
+    targetCtx.save();
+    targetCtx.shadowColor = 'rgba(5, 7, 18, 0.56)';
+    targetCtx.shadowBlur = Math.round(faceSizePx * 0.08);
+    targetCtx.shadowOffsetX = 0;
+    targetCtx.shadowOffsetY = Math.round(faceSizePx * 0.04);
+    targetCtx.lineJoin = 'round';
+    targetCtx.strokeStyle = 'rgba(12, 14, 28, 0.65)';
+    targetCtx.lineWidth = Math.max(5.5, faceSizePx * 0.026);
+    targetCtx.strokeText(str, 0, 0);
+    targetCtx.restore();
+
+    const fg = targetCtx.createLinearGradient(0, -faceSizePx * 0.44, 0, faceSizePx * 0.44);
+    fg.addColorStop(0.0, '#FFFFFF');
+    fg.addColorStop(0.62, '#FFF8E8');
+    fg.addColorStop(1.0, '#FFE8BA');
+    targetCtx.fillStyle = fg;
+    targetCtx.fillText(str, 0, 0);
+    targetCtx.restore();
+    return;
+  }
+
+  // E4: Royal Sapphire-to-Periwinkle Indigo Depth (Zero Red)
+  const dx = 24 * unit, dy = 30 * unit, steps = 82;
+  targetCtx.save();
+  targetCtx.shadowColor = 'rgba(5, 6, 18, 0.88)';
+  targetCtx.shadowBlur = Math.round(faceSizePx * 0.24);
+  targetCtx.shadowOffsetX = dx * 0.9;
+  targetCtx.shadowOffsetY = dy * 1.1;
+  targetCtx.fillStyle = 'rgba(8, 10, 24, 0.78)';
+  targetCtx.fillText(str, 0, 0);
+  targetCtx.restore();
+
+  targetCtx.save();
+  targetCtx.lineJoin = 'round';
+  for (let i = steps; i >= 1; i--) {
+    const f = i / steps;
+    const p = 1 - f;
+    const hue = 250 - p * 18;
+    const sat = 60 + p * 22;
+    const lit = 11 + Math.pow(p, 1.15) * 42;
+    targetCtx.fillStyle = `hsl(${hue.toFixed(1)}, ${sat.toFixed(1)}%, ${lit.toFixed(1)}%)`;
+    targetCtx.fillText(str, f * dx, f * dy);
+  }
+  targetCtx.restore();
+
+  targetCtx.lineJoin = 'round';
+  targetCtx.strokeStyle = 'rgba(10, 12, 28, 0.86)';
+  targetCtx.lineWidth = Math.max(6.0, faceSizePx * 0.028);
+  targetCtx.strokeText(str, 0, 0);
+
+  const fGrad = targetCtx.createLinearGradient(0, -faceSizePx * 0.45, 0, faceSizePx * 0.45);
+  fGrad.addColorStop(0.0, '#FFFFFF');
+  fGrad.addColorStop(0.60, '#FFF8EE');
+  fGrad.addColorStop(1.0, '#ECE4FF');
+  targetCtx.fillStyle = fGrad;
+  targetCtx.fillText(str, 0, 0);
+  targetCtx.restore();
+}
+
+function drawHandleHighlightTag(targetCtx, x, y, label, opts = {}) {
+  const {
+    rot = -0.020,
+    unit = 1.0,
+    fill = '#FFE23B',
+    textCol = '#090B15',
+    subTag = 'AI SYSTEMS   ·   CODE   ·   MOTION',
+    subCol = '#FFF7DB',
+  } = opts;
+
+  targetCtx.save();
+  targetCtx.translate(x, y);
+  targetCtx.rotate(rot);
+
+  const fontSize = Math.round(31 * unit);
+  targetCtx.font = `900 ${fontSize}px ArchivoVar, sans-serif`;
+  targetCtx.textBaseline = 'middle';
+  targetCtx.textAlign = 'left';
+  if ('letterSpacing' in targetCtx) targetCtx.letterSpacing = `${(0.5 * unit).toFixed(1)}px`;
+  const tw = targetCtx.measureText(label).width;
+  const padX = 26 * unit;
+  const ghW = 36 * unit;
+  const boxW = tw + ghW + padX * 2;
+  const boxH = 62 * unit;
+
+  targetCtx.save();
+  targetCtx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+  targetCtx.shadowBlur = 26 * unit;
+  targetCtx.shadowOffsetY = 9 * unit;
+  targetCtx.fillStyle = fill;
+  targetCtx.beginPath();
+  targetCtx.roundRect(0, -boxH / 2, boxW, boxH, 11 * unit);
+  targetCtx.fill();
+  targetCtx.restore();
+
+  targetCtx.save();
+  targetCtx.translate(padX + 12 * unit, 0);
+  targetCtx.scale(1.1 * unit, 1.1 * unit);
+  targetCtx.fillStyle = textCol;
+  const gh = new Path2D('M0-13c-7.2 0-13 5.8-13 13 0 5.7 3.7 10.6 8.9 12.3.65.12.89-.28.89-.63 0-.31-.01-1.33-.02-2.41-3.62.79-4.38-1.54-4.38-1.54-.59-1.5-1.45-1.9-1.45-1.9-1.18-.81.09-.79.09-.79 1.31.09 2 1.34 2 1.34 1.16 1.99 3.05 1.42 3.79 1.08.12-.84.45-1.42.83-1.74-2.89-.33-5.93-1.45-5.93-6.43 0-1.42.51-2.58 1.34-3.49-.13-.33-.58-1.65.13-3.45 0 0 1.09-.35 3.58 1.33A12.4 12.4 0 0 1 0-6.7c1.11.01 2.22.15 3.26.44 2.49-1.68 3.58-1.33 3.58-1.33.71 1.8.26 3.12.13 3.45.84.91 1.34 2.07 1.34 3.49 0 5-3.05 6.1-5.95 6.42.47.4.88 1.2.88 2.41 0 1.74-.02 3.15-.02 3.57 0 .35.24.76.9.63A13 13 0 0 0 13 0c0-7.2-5.8-13-13-13z');
+  targetCtx.fill(gh);
+  targetCtx.restore();
+
+  targetCtx.fillStyle = textCol;
+  targetCtx.fillText(label, padX + ghW, 2 * unit);
+
+  targetCtx.rotate(-rot);
+  targetCtx.font = `800 ${Math.round(23 * unit)}px ArchivoVar, sans-serif`;
+  if ('letterSpacing' in targetCtx) targetCtx.letterSpacing = `${(3.8 * unit).toFixed(1)}px`;
+  targetCtx.save();
+  targetCtx.shadowColor = 'rgba(6, 8, 20, 0.92)';
+  targetCtx.shadowBlur = 16 * unit;
+  targetCtx.shadowOffsetY = 2 * unit;
+  targetCtx.lineJoin = 'round';
+  targetCtx.lineWidth = 4.5 * unit;
+  targetCtx.strokeStyle = 'rgba(9, 11, 24, 0.72)';
+  targetCtx.strokeText(subTag, boxW + 44 * unit, 2 * unit);
+  targetCtx.fillStyle = subCol;
+  targetCtx.fillText(subTag, boxW + 44 * unit, 2 * unit);
+  targetCtx.restore();
+
+  targetCtx.restore();
+}
+
+function drawTechIcon(targetCtx, kind, cx, cy, scale, rotDeg, color, lineW = 7.5, darkBackPlate = false) {
+  targetCtx.save();
+  targetCtx.translate(cx, cy);
+  targetCtx.rotate((rotDeg * Math.PI) / 180);
+  targetCtx.scale(scale, scale);
+
+  if (darkBackPlate) {
+    targetCtx.save();
+    const g = targetCtx.createRadialGradient(0, 0, 12, 0, 0, 74);
+    g.addColorStop(0, 'rgba(9, 11, 21, 0.56)');
+    g.addColorStop(1, 'rgba(9, 11, 21, 0.0)');
+    targetCtx.fillStyle = g;
+    targetCtx.beginPath();
+    targetCtx.arc(0, 0, 74, 0, Math.PI * 2);
+    targetCtx.fill();
+    targetCtx.restore();
+  }
+
+  targetCtx.shadowColor = color;
+  targetCtx.shadowBlur = 18;
+  targetCtx.strokeStyle = color;
+  targetCtx.lineWidth = lineW;
+  targetCtx.lineCap = 'round';
+  targetCtx.lineJoin = 'round';
+
+  if (kind === 'terminal') {
+    targetCtx.beginPath(); targetCtx.roundRect(-42, -34, 84, 68, 12); targetCtx.stroke();
+    targetCtx.beginPath(); targetCtx.moveTo(-22, -12); targetCtx.lineTo(-4, 2); targetCtx.lineTo(-22, 16);
+    targetCtx.moveTo(6, 16); targetCtx.lineTo(24, 16); targetCtx.stroke();
+  } else if (kind === 'nodes') {
+    const pts = [[0, -34], [-32, 24], [32, 24]], r = 11;
+    for (let i = 0; i < 3; i++) {
+      const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % 3];
+      const dx = x1 - x0, dy = y1 - y0, d = Math.hypot(dx, dy);
+      targetCtx.beginPath();
+      targetCtx.moveTo(x0 + (dx / d) * r, y0 + (dy / d) * r);
+      targetCtx.lineTo(x1 - (dx / d) * r, y1 - (dy / d) * r);
+      targetCtx.stroke();
+    }
+    for (const [vx, vy] of pts) { targetCtx.beginPath(); targetCtx.arc(vx, vy, r, 0, Math.PI * 2); targetCtx.stroke(); }
+  } else if (kind === 'cursor') {
+    targetCtx.beginPath();
+    targetCtx.moveTo(-22, -38); targetCtx.lineTo(-22, 34); targetCtx.lineTo(-4, 16);
+    targetCtx.lineTo(14, 42); targetCtx.lineTo(24, 34); targetCtx.lineTo(6, 8);
+    targetCtx.lineTo(30, 8); targetCtx.closePath(); targetCtx.stroke();
+  } else if (kind === 'sparkle') {
+    const R = 42, Q = 10;
+    targetCtx.beginPath();
+    targetCtx.moveTo(0, -R); targetCtx.quadraticCurveTo(Q, -Q, R, 0);
+    targetCtx.quadraticCurveTo(Q, Q, 0, R); targetCtx.quadraticCurveTo(-Q, Q, -R, 0);
+    targetCtx.quadraticCurveTo(-Q, -Q, 0, -R); targetCtx.closePath(); targetCtx.stroke();
+  } else if (kind === 'bolt') {
+    targetCtx.beginPath();
+    targetCtx.moveTo(8, -42); targetCtx.lineTo(-24, 4); targetCtx.lineTo(-2, 4);
+    targetCtx.lineTo(-10, 42); targetCtx.lineTo(24, -4); targetCtx.lineTo(2, -4);
+    targetCtx.closePath(); targetCtx.stroke();
+  } else if (kind === 'rocket') {
+    targetCtx.beginPath();
+    targetCtx.moveTo(0, -44);
+    targetCtx.bezierCurveTo(22, -24, 24, 8, 14, 28);
+    targetCtx.lineTo(-14, 28);
+    targetCtx.bezierCurveTo(-24, 8, -22, -24, 0, -44);
+    targetCtx.closePath(); targetCtx.stroke();
+    targetCtx.beginPath();
+    targetCtx.moveTo(-18, 12); targetCtx.lineTo(-32, 32); targetCtx.lineTo(-14, 28);
+    targetCtx.moveTo(18, 12); targetCtx.lineTo(32, 32); targetCtx.lineTo(14, 28); targetCtx.stroke();
+    targetCtx.beginPath(); targetCtx.arc(0, -8, 8, 0, Math.PI * 2); targetCtx.stroke();
+  } else if (kind === 'code') {
+    targetCtx.beginPath();
+    targetCtx.moveTo(-22, -20); targetCtx.lineTo(-42, 0); targetCtx.lineTo(-22, 20);
+    targetCtx.moveTo(22, -20); targetCtx.lineTo(42, 0); targetCtx.lineTo(22, 20);
+    targetCtx.moveTo(8, -26); targetCtx.lineTo(-8, 26); targetCtx.stroke();
+  }
+  targetCtx.restore();
+}
+
+function drawOpenSeal(targetCtx, W, H, paths, cx, cy, r, kind = 'v3_cookie12', ryScale = 0.84) {
+  const { cookie, flower } = globalThis.M3;
+  const isV3 = kind === 'v3_cookie12';
+  const trace = (c) => isV3 ? cookie(c, cx, cy, r, 12, 0) : flower(c, cx, cy, r, 8, 22.5);
+
+  const boxS = Math.round(r * (2048 / 752));
+  const localCanvas = document.createElement('canvas');
+  localCanvas.width = localCanvas.height = boxS;
+  globalThis.GrainShaders.renderField(localCanvas.getContext('2d'), boxS, boxS, isV3 ? 4 : 5, { seed: 11.4, time: isV3 ? 0.46 : 0.45, grainFps: 0 });
+
+  pctx.clearRect(0, 0, W, H);
+  pctx.save();
+  trace(pctx);
+  pctx.clip();
+  pctx.drawImage(localCanvas, 0, 0, boxS, boxS, Math.round(cx - boxS / 2), Math.round(cy - boxS / 2), boxS, boxS);
+  pctx.shadowColor = 'rgba(0, 0, 0, 0.56)';
+  pctx.shadowBlur = 22;
+  pctx.shadowOffsetY = 6;
+  trace(pctx);
+  pctx.strokeStyle = 'rgba(0, 0, 0, 0.46)';
+  pctx.lineWidth = 11;
+  pctx.stroke();
+  pctx.restore();
+
+  targetCtx.save();
+  targetCtx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+  targetCtx.shadowBlur = 58;
+  targetCtx.shadowOffsetY = 20;
+  targetCtx.drawImage(plate, 0, 0);
+  trace(targetCtx);
+  targetCtx.strokeStyle = '#FFE08A';
+  targetCtx.lineWidth = 3.8;
+  targetCtx.stroke();
+  targetCtx.restore();
+
+  drawVectorRy(targetCtx, paths, cx, cy + 2, ryScale);
+}
+
+async function ensureFonts() {
+  await Promise.all([
+    document.fonts.load('400 280px F01_Pacifico'),
+    document.fonts.load('400 260px F08_Sweety'),
+    document.fonts.load('900 40px ArchivoVar'),
+    document.fonts.load('800 30px ArchivoVar'),
+  ]);
+  await document.fonts.ready;
+}
+
+window.RENDER_COMBO = async function (baseKind, layoutSize, comboKey, paths) {
+  await ensureFonts();
+  const { squircle } = globalThis.M3;
+
+  const isSocial = layoutSize === 'social_3000x1000';
+  const W = isSocial ? 3000 : 3840;
+  const H = isSocial ? 1000 : 2160;
+  setSize(W, H);
+  const midY = H / 2;
+  const unit = isSocial ? 1.12 : 1.0;
+
+  // Font & elevation spec from comboKey: '08-E4', '01-E1', '08-E1'
+  const [fontId, elevKey] = comboKey.split('-');
+  const family = fontId === '01' ? 'F01_Pacifico' : 'F08_Sweety';
+  const basePx = fontId === '01' ? (isSocial ? 290 : 272) : (isSocial ? 258 : 244);
+
+  if (baseKind === 'C1') {
+    renderShaderField(ctx, W, H, 4, 9.2, 0.42);
+    if (!isSocial) {
+      const vFade = ctx.createLinearGradient(0, 0, 0, H);
+      vFade.addColorStop(0.0, 'rgba(10, 6, 24, 0.65)');
+      vFade.addColorStop(0.32, 'rgba(10, 6, 24, 0.08)');
+      vFade.addColorStop(0.68, 'rgba(10, 6, 24, 0.08)');
+      vFade.addColorStop(1.0, 'rgba(10, 6, 24, 0.65)');
+      ctx.fillStyle = vFade;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    const px = isSocial ? 2340 : 2650;
+    const py = midY;
+    for (let k = 8; k >= 1; k--) {
+      const rw = (430 + k * 210) * (isSocial ? 0.96 : 1.0);
+      const rh = (430 + k * 155) * (isSocial ? 0.96 : 1.0);
+      ctx.save();
+      squircle(ctx, px - rw / 2, py - rh / 2, rw, rh, (120 + k * 28) * (isSocial ? 0.96 : 1.0));
+      ctx.strokeStyle = k <= 2
+        ? 'rgba(255, 224, 138, 0.72)'
+        : (k <= 4 ? 'rgba(255, 168, 92, 0.34)' : 'rgba(182, 146, 255, 0.22)');
+      ctx.lineWidth = k <= 2 ? 2.8 : 1.8;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const textX = isSocial ? 335 : 855;
+    const scriptY = midY - (isSocial ? 88 : 78);
+    const softBloom = ctx.createRadialGradient(textX + 540 * unit, midY, 60, textX + 540 * unit, midY, 820 * unit);
+    softBloom.addColorStop(0.0, 'rgba(10, 8, 26, 0.42)');
+    softBloom.addColorStop(0.6, 'rgba(10, 8, 26, 0.14)');
+    softBloom.addColorStop(1.0, 'rgba(10, 8, 26, 0.0)');
+    ctx.fillStyle = softBloom;
+    ctx.fillRect(0, 0, W, H);
+
+    drawOpenSeal(ctx, W, H, paths, px, py, 275, 'v3_cookie12', 0.88);
+    drawSelectedCursive4K(ctx, 'Rythamo', textX, scriptY, { family, faceSizePx: basePx, elevKey, unit, rot: -0.022 });
+    drawHandleHighlightTag(ctx, textX + 24 * unit, midY + (isSocial ? 196 : 176), '@Rythamo8055', {
+      rot: -0.020,
+      unit: isSocial ? 1.05 : 1.0,
+      fill: '#FFE23B',
+      textCol: '#090B15',
+      subTag: 'AI SYSTEMS  ·  CODE  ·  MOTION',
+      subCol: '#FFF4D2',
+    });
+
+    if (!isSocial) {
+      drawTechIcon(ctx, 'terminal', 260, 865, 1.04, -15, '#5CC8FF', 7.5, true);
+      drawTechIcon(ctx, 'code',     585, 830, 0.88, 14, '#FFE08A', 7.2, true);
+      drawTechIcon(ctx, 'nodes',    450, 1028, 1.00, 10, '#4EE38A', 7.5, true);
+      drawTechIcon(ctx, 'cursor',   175, 1215, 0.92, -18, '#FF7EC6', 7.5, true);
+      drawTechIcon(ctx, 'sparkle',  3260, 835, 1.05, 14, '#B99AFF', 7.5, true);
+      drawTechIcon(ctx, 'bolt',     3535, 1075, 1.10, -12, '#FFC44D', 7.5, true);
+      drawTechIcon(ctx, 'rocket',   3300, 1295, 1.00, 18, '#FF8C52', 7.5, true);
+    } else {
+      drawTechIcon(ctx, 'terminal', 136, 250, 0.84, -15, '#5CC8FF', 7.2, true);
+      drawTechIcon(ctx, 'nodes',    148, 720, 0.82, 12, '#4EE38A', 7.2, true);
+      drawTechIcon(ctx, 'sparkle',  2840, 230, 0.86, 14, '#B99AFF', 7.2, true);
+      drawTechIcon(ctx, 'bolt',     2860, 740, 0.88, -12, '#FFC44D', 7.2, true);
+    }
+    return canvas.toDataURL('image/png').split(',')[1];
+  }
+
+  // D2 open brushed thermal banner
+  renderShaderField(ctx, W, H, 5, 11.4, 0.58);
+  if (!isSocial) {
+    const vig = ctx.createLinearGradient(0, 0, 0, H);
+    vig.addColorStop(0.0, 'rgba(7, 9, 18, 0.58)');
+    vig.addColorStop(0.32, 'rgba(7, 9, 18, 0.0)');
+    vig.addColorStop(0.68, 'rgba(7, 9, 18, 0.0)');
+    vig.addColorStop(1.0, 'rgba(7, 9, 18, 0.58)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  const textX = isSocial ? 345 : 885;
+  const scriptY = midY - (isSocial ? 88 : 78);
+  const bloom = ctx.createRadialGradient(textX + 520 * unit, midY, 50, textX + 520 * unit, midY, 780 * unit);
+  bloom.addColorStop(0.0, 'rgba(12, 8, 22, 0.36)');
+  bloom.addColorStop(0.65, 'rgba(12, 8, 22, 0.12)');
+  bloom.addColorStop(1.0, 'rgba(12, 8, 22, 0.0)');
+  ctx.fillStyle = bloom;
+  ctx.fillRect(0, 0, W, H);
+
+  const px = isSocial ? 2360 : 2655;
+  const py = midY;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 224, 138, 0.28)';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.arc(px, py, (isSocial ? 330 : 325), 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255, 224, 138, 0.12)';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.arc(px, py, (isSocial ? 415 : 410), 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+
+  drawOpenSeal(ctx, W, H, paths, px, py, 268, 'flower8', 0.85);
+  drawSelectedCursive4K(ctx, 'Rythamo', textX, scriptY, { family, faceSizePx: basePx, elevKey, unit, rot: -0.022 });
+  drawHandleHighlightTag(ctx, textX + 24 * unit, midY + (isSocial ? 196 : 176), '@Rythamo8055', {
+    rot: -0.020,
+    unit: isSocial ? 1.05 : 1.0,
+    fill: '#FFE23B',
+    textCol: '#090B15',
+    subTag: 'AI SYSTEMS  ·  CODE  ·  MOTION',
+    subCol: '#FFF4D2',
+  });
+
+  if (!isSocial) {
+    drawTechIcon(ctx, 'terminal', 270, 865, 1.04, -15, '#5CC8FF', 7.5, true);
+    drawTechIcon(ctx, 'code',     595, 835, 0.90, 14, '#FFE08A', 7.2, true);
+    drawTechIcon(ctx, 'nodes',    470, 1025, 1.00, 10, '#4EE38A', 7.5, true);
+    drawTechIcon(ctx, 'cursor',   190, 1210, 0.92, -18, '#FF7EC6', 7.5, true);
+    drawTechIcon(ctx, 'sparkle',  3240, 835, 1.05, 14, '#B99AFF', 7.5, true);
+    drawTechIcon(ctx, 'bolt',     3535, 1075, 1.10, -12, '#FFC44D', 7.5, true);
+    drawTechIcon(ctx, 'rocket',   3290, 1295, 1.00, 18, '#FF8C52', 7.5, true);
+  } else {
+    drawTechIcon(ctx, 'terminal', 135, 240, 0.85, -14, '#5CC8FF', 7.2, true);
+    drawTechIcon(ctx, 'nodes',    135, 740, 0.85, 12, '#4EE38A', 7.2, true);
+    drawTechIcon(ctx, 'sparkle',  2865, 240, 0.88, 14, '#B99AFF', 7.2, true);
+    drawTechIcon(ctx, 'bolt',     2865, 740, 0.88, -12, '#FFC44D', 7.2, true);
+  }
+
+  return canvas.toDataURL('image/png').split(',')[1];
+};
+</script>
+</body>
+</html>

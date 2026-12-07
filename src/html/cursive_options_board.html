@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rythamo — 12 Cursive Font Options Board</title>
+<style>
+  @font-face { font-family: 'F01_Pacifico';  src: url('../assets/cursive_options/Pacifico-Regular.ttf') format('truetype'); }
+  @font-face { font-family: 'F02_Yellowtail';src: url('../assets/cursive_options/Yellowtail-Regular.ttf') format('truetype'); }
+  @font-face { font-family: 'F03_Kaushan';   src: url('../assets/cursive_options/KaushanScript-Regular.ttf') format('truetype'); }
+  @font-face { font-family: 'F04_Cookie';    src: url('../assets/cursive_options/Cookie-Regular.ttf') format('truetype'); }
+  @font-face { font-family: 'F05_Lobster';   src: url('../assets/cursive_options/Lobster-Regular.ttf') format('truetype'); }
+  @font-face { font-family: 'F06_Satisfy';   src: url('../assets/cursive_options/Satisfy-Regular.ttf') format('truetype'); }
+  @font-face { font-family: 'F07_CharmBold'; src: url('../assets/cursive_options/Charm-Bold.ttf') format('truetype'); }
+  @font-face { font-family: 'F08_Sweety';    src: url('../assets/cursive_options/Sweety Rasty.otf') format('opentype'); }
+  @font-face { font-family: 'F09_Bonello';   src: url('../assets/cursive_options/Bonello-Regular.otf') format('opentype'); }
+  @font-face { font-family: 'F10_Paris';     src: url('../assets/cursive_options/Parisienne-Regular.ttf') format('truetype'); }
+  @font-face { font-family: 'F11_Allura';    src: url('../assets/cursive_options/Allura-Regular.ttf') format('truetype'); }
+  @font-face { font-family: 'F12_Vibes';     src: url('../assets/cursive_options/GreatVibes-Regular.ttf') format('truetype'); }
+  @font-face { font-family: 'ArchivoVar';    src: url('../assets/Archivo-Variable.ttf') format('truetype-variations'); font-weight: 100 900; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #090b15; }
+</style>
+</head>
+<body>
+<canvas id="c" width="2400" height="2760"></canvas>
+<script src="./lib/m3.js"></script>
+<script src="./lib/grain-shaders.js"></script>
+<script>
+const W = 2400, H = 2760;
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+const ITEMS = [
+  { id: '01', family: 'F01_Pacifico',   name: 'Pacifico',       vibe: 'Warm Bold Monoline Brush', size: 132 },
+  { id: '02', family: 'F02_Yellowtail', name: 'Yellowtail',     vibe: 'Balanced Brush Flow (Active)', size: 136 },
+  { id: '03', family: 'F03_Kaushan',    name: 'Kaushan Script', vibe: 'Dynamic Energetic Dry-Brush', size: 124 },
+  { id: '04', family: 'F04_Cookie',     name: 'Cookie',         vibe: 'Friendly Clean Retro Ink', size: 156 },
+  { id: '05', family: 'F05_Lobster',    name: 'Lobster',        vibe: 'Heavy Poster Bold Script', size: 132 },
+  { id: '06', family: 'F06_Satisfy',    name: 'Satisfy',        vibe: 'Handwritten Smooth Pen', size: 132 },
+  { id: '07', family: 'F07_CharmBold',  name: 'Charm Bold',     vibe: 'Sculpted Serif Calligraphy', size: 136 },
+  { id: '08', family: 'F08_Sweety',     name: 'Sweety Rasty',   vibe: 'Thick Expressive Swashes', size: 112 },
+  { id: '09', family: 'F09_Bonello',    name: 'Bonello',        vibe: 'Editorial Signature Flow', size: 128 },
+  { id: '10', family: 'F10_Paris',      name: 'Parisienne',     vibe: 'Chic Light Loop Calligraphy', size: 142 },
+  { id: '11', family: 'F11_Allura',     name: 'Allura',         vibe: 'Airy Luxury Ink Script', size: 144 },
+  { id: '12', family: 'F12_Vibes',      name: 'Great Vibes',    vibe: 'Flourished Copperplate', size: 144 },
+];
+
+function drawCursiveSample(targetCtx, str, family, facePx, x, y) {
+  targetCtx.save();
+  targetCtx.translate(x, y);
+  targetCtx.rotate(-0.02);
+  targetCtx.font = `400 ${facePx}px ${family}, cursive`;
+  targetCtx.textAlign = 'left';
+  targetCtx.textBaseline = 'middle';
+  if ('letterSpacing' in targetCtx) targetCtx.letterSpacing = '0px';
+
+  targetCtx.save();
+  targetCtx.shadowColor = 'rgba(5, 4, 14, 0.86)';
+  targetCtx.shadowBlur = 24;
+  targetCtx.shadowOffsetX = 12;
+  targetCtx.shadowOffsetY = 16;
+  targetCtx.fillStyle = 'rgba(9, 8, 22, 0.72)';
+  targetCtx.fillText(str, 0, 0);
+  targetCtx.restore();
+
+  const steps = 44, dx = 12, dy = 15;
+  for (let i = steps; i >= 1; i--) {
+    const f = i / steps;
+    const hRaw = 266 + (1 - f) * 124;
+    const hue = hRaw >= 360 ? hRaw - 360 : hRaw;
+    const sat = 76 + (1 - f) * 18;
+    const lit = 11 + Math.pow(1 - f, 1.15) * 44;
+    targetCtx.fillStyle = `hsl(${hue.toFixed(1)}, ${sat.toFixed(1)}%, ${lit.toFixed(1)}%)`;
+    targetCtx.fillText(str, f * dx, f * dy);
+  }
+
+  targetCtx.lineJoin = 'round';
+  targetCtx.strokeStyle = 'rgba(14, 10, 28, 0.85)';
+  targetCtx.lineWidth = Math.max(3.5, facePx * 0.032);
+  targetCtx.strokeText(str, 0, 0);
+
+  const fGrad = targetCtx.createLinearGradient(0, -facePx * 0.45, 0, facePx * 0.45);
+  fGrad.addColorStop(0.0, '#FFFFFF');
+  fGrad.addColorStop(0.6, '#FFF6DF');
+  fGrad.addColorStop(1.0, '#FFE3A8');
+  targetCtx.fillStyle = fGrad;
+  targetCtx.fillText(str, 0, 0);
+  targetCtx.restore();
+}
+
+window.RENDER_BOARD = async function (paths) {
+  await Promise.all([
+    ...ITEMS.map(it => document.fonts.load(`400 ${it.size}px ${it.family}`)),
+    document.fonts.load('900 42px ArchivoVar'),
+    document.fonts.load('700 28px ArchivoVar'),
+  ]);
+  await document.fonts.ready;
+
+  const { squircle, cookie } = globalThis.M3;
+
+  // Base mezzotint header banner swatch backdrop
+  const bg = document.createElement('canvas');
+  bg.width = W; bg.height = H;
+  globalThis.GrainShaders.renderField(bg.getContext('2d'), W, H, 4, { seed: 9.2, time: 0.42, grainFps: 0 });
+  ctx.fillStyle = '#090B15';
+  ctx.fillRect(0, 0, W, H);
+
+  // Header strip
+  ctx.save();
+  ctx.fillStyle = '#FFE23B';
+  ctx.beginPath(); ctx.roundRect(72, 64, 340, 52, 12); ctx.fill();
+  ctx.font = '900 24px ArchivoVar, sans-serif';
+  ctx.fillStyle = '#090B15';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('12 CURSIVE OPTIONS', 98, 92);
+
+  ctx.font = '900 48px ArchivoVar, sans-serif';
+  ctx.fillStyle = '#FFFDF7';
+  ctx.fillText('Pick Your Script Style for "Rythamo" (With No Black Box)', 442, 92);
+  ctx.restore();
+
+  // Reference V3 logo preview top-right so user checks pairing directly
+  const p = document.createElement('canvas'); p.width = 240; p.height = 240;
+  const px = p.getContext('2d');
+  const sC = document.createElement('canvas'); sC.width = sC.height = 240;
+  globalThis.GrainShaders.renderField(sC.getContext('2d'), 240, 240, 4, { seed: 11.4, time: 0.46, grainFps: 0 });
+  px.save();
+  cookie(px, 120, 120, 88, 12, 0);
+  px.clip();
+  px.drawImage(sC, 0, 0);
+  px.restore();
+  ctx.drawImage(p, W - 260, 10);
+  ctx.save();
+  cookie(ctx, W - 140, 130, 88, 12, 0);
+  ctx.strokeStyle = '#FFE08A'; ctx.lineWidth = 2.6; ctx.stroke();
+  ctx.translate(W - 140, 130); ctx.scale(0.28, 0.28); ctx.translate(-220, -220);
+  ctx.fillStyle = '#090B15';
+  for (const d of paths) ctx.fill(new Path2D(d), 'nonzero');
+  ctx.restore();
+
+  const cols = 2;
+  const padX = 72, gapX = 56, gapY = 42;
+  const cardW = (W - padX * 2 - gapX) / cols;
+  const cardH = 385;
+  const startY = 200;
+
+  ITEMS.forEach((it, idx) => {
+    const col = idx % cols;
+    const row = Math.floor(idx / cols);
+    const x = padX + col * (cardW + gapX);
+    const y = startY + row * (cardH + gapY);
+
+    ctx.save();
+    squircle(ctx, x, y, cardW, cardH, 36);
+    ctx.clip();
+    // Draw authentic C1 mezzotint gradient field directly inside each swatch so user sees real text contrast!
+    ctx.drawImage(bg, 0, 500, W, cardH + 200, x, y, cardW, cardH);
+    const grad = ctx.createLinearGradient(x, y, x + cardW, y + cardH);
+    grad.addColorStop(0.0, 'rgba(9, 11, 21, 0.25)');
+    grad.addColorStop(1.0, 'rgba(9, 11, 21, 0.08)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, y, cardW, cardH);
+    ctx.restore();
+
+    ctx.save();
+    squircle(ctx, x, y, cardW, cardH, 36);
+    ctx.strokeStyle = 'rgba(255, 224, 138, 0.42)';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+    ctx.restore();
+
+    // Index badge + font title
+    ctx.save();
+    ctx.fillStyle = 'rgba(9, 11, 21, 0.84)';
+    ctx.beginPath(); ctx.roundRect(x + 28, y + 24, 62, 40, 10); ctx.fill();
+    ctx.font = '900 22px ArchivoVar, sans-serif';
+    ctx.fillStyle = '#FFE23B';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(it.id, x + 59, y + 45);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#FFF7DC';
+    ctx.font = '900 28px ArchivoVar, sans-serif';
+    ctx.fillText(it.name, x + 106, y + 45);
+
+    ctx.fillStyle = 'rgba(255, 224, 138, 0.90)';
+    ctx.font = '700 20px ArchivoVar, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(it.vibe, x + cardW - 32, y + 45);
+    ctx.restore();
+
+    drawCursiveSample(ctx, 'Rythamo', it.family, it.size, x + 64, y + 215);
+  });
+
+  return canvas.toDataURL('image/png').split(',')[1];
+};
+</script>
+</body>
+</html>
