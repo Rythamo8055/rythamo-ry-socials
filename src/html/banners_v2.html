@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rythamo — 4K Next-Gen YouTube Banners (Polished B1–B4)</title>
+<style>
+  @font-face {
+    font-family: 'AntonLocal';
+    src: url('../assets/Anton-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'ArchivoVar';
+    src: url('../assets/Archivo-Variable.ttf') format('truetype-variations');
+    font-weight: 100 900;
+    font-display: block;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #090b15; display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<canvas id="c" width="3840" height="2160"></canvas>
+<script src="./lib/m3.js"></script>
+<script src="./lib/grain-shaders.js"></script>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const bgCanvas = document.createElement('canvas');
+const bgCtx = bgCanvas.getContext('2d');
+const plate = document.createElement('canvas');
+const pctx = plate.getContext('2d');
+const glyphCanvas = document.createElement('canvas');
+const gctx = glyphCanvas.getContext('2d');
+const auxCanvas = document.createElement('canvas');
+const actx = auxCanvas.getContext('2d');
+
+let darkGrainTile = null;
+function getDarkGrainTile() {
+  if (darkGrainTile) return darkGrainTile;
+  const S = 240;
+  darkGrainTile = document.createElement('canvas');
+  darkGrainTile.width = darkGrainTile.height = S;
+  const tctx = darkGrainTile.getContext('2d');
+  const img = tctx.createImageData(S, S);
+  let seed = 0x5c4d3b2a;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let i = 0; i < img.data.length; i += 4) {
+    const r = rnd();
+    if (r > 0.84) { img.data[i] = 94; img.data[i + 1] = 90; img.data[i + 2] = 104; }
+    else if (r < 0.24) { img.data[i] = 32; img.data[i + 1] = 30; img.data[i + 2] = 40; }
+    else { img.data[i] = 9; img.data[i + 1] = 11; img.data[i + 2] = 21; }
+    img.data[i + 3] = 255;
+  }
+  tctx.putImageData(img, 0, 0);
+  return darkGrainTile;
+}
+
+let plateMicroNoise = null;
+function getPlateNoiseTile() {
+  if (plateMicroNoise) return plateMicroNoise;
+  const S = 180;
+  plateMicroNoise = document.createElement('canvas');
+  plateMicroNoise.width = plateMicroNoise.height = S;
+  const tctx = plateMicroNoise.getContext('2d');
+  const img = tctx.createImageData(S, S);
+  let seed = 0x31415927;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = Math.floor((rnd() - 0.5) * 20);
+    img.data[i] = Math.max(0, 12 + v);
+    img.data[i + 1] = Math.max(0, 14 + v);
+    img.data[i + 2] = Math.max(0, 26 + v);
+    img.data[i + 3] = 46;
+  }
+  tctx.putImageData(img, 0, 0);
+  return plateMicroNoise;
+}
+
+function setSize(W, H) {
+  canvas.width = bgCanvas.width = plate.width = glyphCanvas.width = auxCanvas.width = W;
+  canvas.height = bgCanvas.height = plate.height = glyphCanvas.height = auxCanvas.height = H;
+}
+
+function renderShaderField(targetCtx, W, H, modeIndex, seed = 11.4, time = 0.58) {
+  const { renderField } = globalThis.GrainShaders;
+  const refW = Math.min(W, 2048);
+  const refH = Math.round(H * (refW / W));
+  renderField(bgCtx, refW, refH, modeIndex, { seed, time, grainFps: 0 });
+  targetCtx.save();
+  targetCtx.imageSmoothingEnabled = true;
+  targetCtx.imageSmoothingQuality = 'high';
+  targetCtx.drawImage(bgCanvas, 0, 0, refW, refH, 0, 0, W, H);
+  targetCtx.restore();
+}
+
+// Render iridescent brushed thermal grain strictly bounded around glyph box so full crimson->gold->violet spectrum always hits the letters!
+function drawVectorRy(targetCtx, paths, cx, cy, scale, fillMode = 'dark_grain', rimCol = null) {
+  const W = targetCtx.canvas.width;
+  const H = targetCtx.canvas.height;
+  gctx.clearRect(0, 0, W, H);
+  gctx.save();
+  gctx.translate(cx, cy);
+  gctx.scale(scale, scale);
+  gctx.translate(-220, -220);
+  gctx.fillStyle = '#FFFFFF';
+  for (const d of paths) {
+    gctx.fill(new Path2D(d), 'nonzero');
+  }
+  gctx.restore();
+
+  gctx.save();
+  gctx.globalCompositeOperation = 'source-atop';
+  if (fillMode === 'thermal_local') {
+    const bw = Math.round(480 * scale);
+    const bh = Math.round(480 * scale);
+    globalThis.GrainShaders.renderField(actx, bw, bh, 5, { seed: 11.4, time: 0.45, grainFps: 0 });
+    gctx.drawImage(auxCanvas, 0, 0, bw, bh, cx - bw / 2, cy - bh / 2, bw, bh);
+  } else if (fillMode === 'gold_grain') {
+    const grad = gctx.createLinearGradient(cx - 200 * scale, cy - 220 * scale, cx + 200 * scale, cy + 220 * scale);
+    grad.addColorStop(0.0, '#FFF8E2');
+    grad.addColorStop(0.5, '#FFE08A');
+    grad.addColorStop(1.0, '#FFAE5E');
+    gctx.fillStyle = grad;
+    gctx.fillRect(0, 0, W, H);
+  } else {
+    const pat = gctx.createPattern(getDarkGrainTile(), 'repeat');
+    if (pat.setTransform && typeof DOMMatrix !== 'undefined') {
+      pat.setTransform(new DOMMatrix().scale(Math.max(0.5, scale * 0.72)));
+    }
+    gctx.fillStyle = pat;
+    gctx.fillRect(0, 0, W, H);
+  }
+  gctx.restore();
+
+  if (rimCol) {
+    targetCtx.save();
+    targetCtx.translate(cx, cy);
+    targetCtx.scale(scale, scale);
+    targetCtx.translate(-220, -220);
+    targetCtx.strokeStyle = rimCol;
+    targetCtx.lineWidth = 4.6 / scale;
+    targetCtx.lineCap = 'round';
+    targetCtx.lineJoin = 'round';
+    for (const d of paths) {
+      targetCtx.stroke(new Path2D(d));
+    }
+    targetCtx.restore();
+  }
+
+  targetCtx.drawImage(glyphCanvas, 0, 0);
+}
+
+function fullSineWave(targetCtx, x, y, w, strokeW, col, amp = 9, waveLen = 64, phase = 0, fadeEnds = true) {
+  targetCtx.save();
+  targetCtx.strokeStyle = col;
+  targetCtx.lineWidth = strokeW;
+  targetCtx.lineCap = 'round';
+  targetCtx.lineJoin = 'round';
+  targetCtx.beginPath();
+  const steps = Math.max(120, Math.round(w / 4));
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps;
+    const px = x + u * w;
+    const env = fadeEnds
+      ? Math.sin(Math.min(1, u * 10) * (Math.PI / 2)) * Math.sin(Math.min(1, (1 - u) * 10) * (Math.PI / 2))
+      : 1.0;
+    const py = y + Math.sin((px / waveLen) * Math.PI * 2 + phase) * amp * env;
+    if (i === 0) targetCtx.moveTo(px, py);
+    else targetCtx.lineTo(px, py);
+  }
+  targetCtx.stroke();
+  targetCtx.restore();
+}
+
+function drawExtrudedText4K(targetCtx, str, x, y, opts = {}) {
+  const {
+    fontStr = '900 190px ArchivoVar, sans-serif',
+    steps = 110,
+    totalDx = 50,
+    totalDy = 58,
+    rot = -0.024,
+    scaleX = 1.0,
+    tracking = '-3px',
+    faceStops = ['#FFFDF7', '#FFF4DE', '#FFE0AA'],
+    rimCol = 'rgba(255, 224, 138, 0.78)',
+    palette = 'thermal',
+    align = 'left',
+  } = opts;
+
+  targetCtx.save();
+  targetCtx.translate(x, y);
+  targetCtx.rotate(rot);
+  targetCtx.scale(scaleX, 1);
+  targetCtx.font = fontStr;
+  targetCtx.textAlign = align;
+  targetCtx.textBaseline = 'middle';
+  if ('letterSpacing' in targetCtx) targetCtx.letterSpacing = tracking;
+
+  targetCtx.save();
+  targetCtx.shadowColor = 'rgba(0, 0, 0, 0.78)';
+  targetCtx.shadowBlur = 46;
+  targetCtx.shadowOffsetX = totalDx + 12;
+  targetCtx.shadowOffsetY = totalDy + 18;
+  targetCtx.fillStyle = '#060811';
+  targetCtx.fillText(str, 0, 0);
+  targetCtx.restore();
+
+  for (let i = steps; i >= 1; i--) {
+    const f = i / steps;
+    if (palette === 'violet_amber') {
+      const hue = 266 + (1 - f) * 124;
+      const hN = hue >= 360 ? hue - 360 : hue;
+      const sat = 76 + (1 - f) * 18;
+      const lit = 14 + Math.pow(1 - f, 1.15) * 46;
+      targetCtx.fillStyle = `hsl(${hN.toFixed(1)}, ${sat.toFixed(1)}%, ${lit.toFixed(1)}%)`;
+    } else {
+      const hue = 278 + (1 - f) * 116;
+      const hN = hue >= 360 ? hue - 360 : hue;
+      const sat = 70 + (1 - f) * 24;
+      const lit = 13 + Math.pow(1 - f, 1.15) * 45;
+      targetCtx.fillStyle = `hsl(${hN.toFixed(1)}, ${sat.toFixed(1)}%, ${lit.toFixed(1)}%)`;
+    }
+    targetCtx.fillText(str, f * totalDx, f * totalDy);
+  }
+
+  const fGrad = targetCtx.createLinearGradient(0, -100, 0, 100);
+  fGrad.addColorStop(0.0, faceStops[0]);
+  fGrad.addColorStop(0.55, faceStops[1]);
+  fGrad.addColorStop(1.0, faceStops[2]);
+  targetCtx.fillStyle = fGrad;
+  targetCtx.fillText(str, 0, 0);
+
+  targetCtx.strokeStyle = rimCol;
+  targetCtx.lineWidth = 2.8;
+  targetCtx.strokeText(str, 0, 0);
+  targetCtx.restore();
+}
+
+function drawCrosshair(targetCtx, x, y, arm = 18, col = 'rgba(255, 224, 138, 0.58)', w = 2.4) {
+  targetCtx.save();
+  targetCtx.strokeStyle = col;
+  targetCtx.lineWidth = w;
+  targetCtx.beginPath();
+  targetCtx.moveTo(x - arm, y);
+  targetCtx.lineTo(x + arm, y);
+  targetCtx.moveTo(x, y - arm);
+  targetCtx.lineTo(x, y + arm);
+  targetCtx.stroke();
+  targetCtx.restore();
+}
+
+async function ensureFonts() {
+  await document.fonts.load('400 240px AntonLocal');
+  await document.fonts.load('900 240px ArchivoVar');
+  await document.fonts.load('700 40px ArchivoVar');
+  await document.fonts.ready;
+}
+
+window.RENDER_BANNER_CONCEPT = async function (concept, paths) {
+  await ensureFonts();
+  const W = 3840, H = 2160;
+  setSize(W, H);
+  const { slanted, squircle, flower, pill, gem, text } = globalThis.M3;
+
+  const sx = 760, sy = 762, sw = 2320, sh = 634;
+  const midY = 1079;
+
+  // =========================================================================
+  // B1: FULL-BLEED LUMINOUS THERMAL + SMOKED FROSTED LENS + HORIZON WAVES
+  // Zero muddy gray! Clean obsidian left spotlight sweeps into vibrant thermal gold/coral,
+  // while smoked frosted M3.squircle lens holds glowing thermal_local Ry emblem!
+  // =========================================================================
+  if (concept === 'B1_fullbleed_frosted') {
+    renderShaderField(ctx, W, H, 5, 11.4, 0.58);
+
+    // Asymmetric obsidian fade ONLY on left hero typography & outer top/bottom edges so right warmth glows cleanly
+    const sweepDark = ctx.createLinearGradient(0, 0, W, 0);
+    sweepDark.addColorStop(0.0, 'rgba(9, 11, 21, 0.94)');
+    sweepDark.addColorStop(0.40, 'rgba(9, 11, 21, 0.86)');
+    sweepDark.addColorStop(0.62, 'rgba(9, 11, 21, 0.34)');
+    sweepDark.addColorStop(0.84, 'rgba(9, 11, 21, 0.06)');
+    sweepDark.addColorStop(1.0, 'rgba(9, 11, 21, 0.52)');
+    ctx.fillStyle = sweepDark;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle vertical theater framing for TV view
+    const vFade = ctx.createLinearGradient(0, 0, 0, H);
+    vFade.addColorStop(0.0, 'rgba(8, 10, 18, 0.65)');
+    vFade.addColorStop(0.32, 'rgba(8, 10, 18, 0.0)');
+    vFade.addColorStop(0.68, 'rgba(8, 10, 18, 0.0)');
+    vFade.addColorStop(1.0, 'rgba(8, 10, 18, 0.65)');
+    ctx.fillStyle = vFade;
+    ctx.fillRect(0, 0, W, H);
+
+    // Full-bleed edge-to-edge M3 horizon sine waves passing cleanly behind right lens!
+    const railY = midY + 40;
+    fullSineWave(ctx, -40, railY - 36, W + 80, 4.8, 'rgba(255, 224, 138, 0.48)', 16, 132, 0.2, false);
+    fullSineWave(ctx, -40, railY, W + 80, 3.8, 'rgba(255, 120, 165, 0.38)', 16, 132, 1.4, false);
+    fullSineWave(ctx, -40, railY + 36, W + 80, 3.2, 'rgba(130, 175, 255, 0.32)', 16, 132, 2.6, false);
+
+    // Smoked Obsidian Frosted Glass M3.squircle Lens on Right
+    const lensX = 2500, lensY = 834, lensW = 520, lensH = 506;
+    pctx.clearRect(0, 0, W, H);
+    pctx.save();
+    squircle(pctx, lensX, lensY, lensW, lensH, 108);
+    pctx.clip();
+    pctx.filter = 'blur(38px)';
+    renderShaderField(auxCanvas.getContext('2d'), W, H, 5, 11.4, 0.58);
+    pctx.drawImage(auxCanvas, 0, 0);
+    pctx.filter = 'none';
+    pctx.fillStyle = 'rgba(9, 11, 21, 0.72)';
+    pctx.fillRect(lensX, lensY, lensW, lensH);
+    pctx.restore();
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+    ctx.shadowBlur = 64;
+    ctx.shadowOffsetY = 22;
+    ctx.drawImage(plate, 0, 0);
+    squircle(ctx, lensX, lensY, lensW, lensH, 108);
+    ctx.strokeStyle = 'rgba(255, 224, 138, 0.62)';
+    ctx.lineWidth = 3.4;
+    ctx.stroke();
+    ctx.restore();
+
+    // Glowing iridescent thermal Ry (04B_bold_2_hero) floating crisp inside smoked obsidian lens!
+    drawVectorRy(ctx, paths, lensX + lensW / 2, lensY + lensH / 2 + 2, 0.90, 'thermal_local', '#FFE08A');
+
+    // Fine top editorial bar across safe zone
+    ctx.save();
+    text(ctx, 'RY // CHANNEL 04', sx + 40, sy + 44, {
+      font: '700 22px "JetBrains Mono", monospace',
+      fill: 'rgba(255, 224, 138, 0.78)',
+      align: 'left',
+      tracking: '3.5px',
+    });
+    text(ctx, 'GITHUB · YOUTUBE', sx + sw - 40, sy + 44, {
+      font: '700 22px "JetBrains Mono", monospace',
+      fill: 'rgba(255, 247, 232, 0.68)',
+      align: 'right',
+      tracking: '3.5px',
+    });
+    ctx.strokeStyle = 'rgba(255, 224, 138, 0.24)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(sx + 40, sy + 72);
+    ctx.lineTo(sx + sw - 40, sy + 72);
+    ctx.stroke();
+    ctx.restore();
+
+    // Bold 3D RYTHAMO Hero
+    drawExtrudedText4K(ctx, 'RYTHAMO', sx + 44, midY - 38, {
+      fontStr: '900 236px ArchivoVar, sans-serif',
+      steps: 120,
+      totalDx: 52,
+      totalDy: 62,
+      rot: -0.024,
+      tracking: '-4px',
+      palette: 'thermal',
+    });
+
+    const rowY = sy + sh - 86;
+    ctx.save();
+    pill(ctx, sx + 48, rowY - 34, 344, 68, 'rgba(9, 11, 21, 0.88)');
+    ctx.strokeStyle = 'rgba(255, 224, 138, 0.56)';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+    text(ctx, '@Rythamo8055', sx + 220, rowY + 2, {
+      font: '700 26px "JetBrains Mono", monospace',
+      fill: '#FFF7E8',
+      tracking: '1.2px',
+    });
+    text(ctx, 'AI SYSTEMS   ·   CODE   ·   MOTION', sx + 444, rowY + 2, {
+      font: '700 24px ArchivoVar, sans-serif',
+      fill: '#FFE08A',
+      align: 'left',
+      tracking: '3.8px',
+    });
+    ctx.restore();
+    return canvas.toDataURL('image/png').split(',')[1];
+  }
+
+  // =========================================================================
+  // B2: MEZZOTINT STIPPLE TUNNEL × THERMAL FLOWER PORTAL (Inspired by Poster 05!)
+  // Uses true GrainShaders mode 4 (05 Mezzotint Stipple: electric indigo-violet -> warm amber/bone!)
+  // cleanly tinted warm gold inside the flower so zero olive mud ever forms!
+  // =========================================================================
+  if (concept === 'B2_arch_tunnel') {
+    renderShaderField(ctx, W, H, 4, 9.2, 0.42);
+
+    // Soft dark obsidian horizon band vignette framing desktop strip cleanly
+    const vFade = ctx.createLinearGradient(0, 0, 0, H);
+    vFade.addColorStop(0.0, 'rgba(10, 6, 24, 0.65)');
+    vFade.addColorStop(0.32, 'rgba(10, 6, 24, 0.08)');
+    vFade.addColorStop(0.68, 'rgba(10, 6, 24, 0.08)');
+    vFade.addColorStop(1.0, 'rgba(10, 6, 24, 0.65)');
+    ctx.fillStyle = vFade;
+    ctx.fillRect(0, 0, W, H);
+
+    // Concentric glowing arch echoes centered on the right portal across entire 4K stage
+    const px = 2660, py = midY;
+    for (let k = 8; k >= 1; k--) {
+      const rw = 420 + k * 210;
+      const rh = 420 + k * 155;
+      ctx.save();
+      squircle(ctx, px - rw / 2, py - rh / 2, rw, rh, 120 + k * 28);
+      ctx.strokeStyle = k <= 2
+        ? 'rgba(255, 224, 138, 0.68)'
+        : (k <= 4 ? 'rgba(255, 168, 92, 0.36)' : 'rgba(182, 146, 255, 0.24)');
+      ctx.lineWidth = k <= 2 ? 3.2 : 2.0;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const cardX = sx + 24, cardY = sy + 30, cardW = 1480, cardH = sh - 60;
+    pctx.clearRect(0, 0, W, H);
+    pctx.save();
+    squircle(pctx, cardX, cardY, cardW, cardH, 76);
+    pctx.fillStyle = 'rgba(10, 11, 22, 0.94)';
+    pctx.fill();
+    pctx.restore();
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+    ctx.shadowBlur = 72;
+    ctx.shadowOffsetY = 26;
+    ctx.drawImage(plate, 0, 0);
+    squircle(ctx, cardX, cardY, cardW, cardH, 76);
+    ctx.strokeStyle = 'rgba(255, 224, 138, 0.48)';
+    ctx.lineWidth = 3.0;
+    ctx.stroke();
+    ctx.restore();
+
+    // Sunlit Option-D M3.flower portal anchored at tunnel center!
+    pctx.clearRect(0, 0, W, H);
+    pctx.save();
+    flower(pctx, px, py, 268, 8, 22.5);
+    pctx.clip();
+    renderShaderField(pctx, W, H, 5, 11.4, 0.45);
+    pctx.restore();
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.68)';
+    ctx.shadowBlur = 54;
+    ctx.shadowOffsetY = 18;
+    ctx.drawImage(plate, 0, 0);
+    flower(ctx, px, py, 268, 8, 22.5);
+    ctx.strokeStyle = '#FFE08A';
+    ctx.lineWidth = 5.5;
+    ctx.stroke();
+    ctx.restore();
+
+    drawVectorRy(ctx, paths, px, py + 2, 0.84, 'dark_grain');
+
+    drawExtrudedText4K(ctx, 'RYTHAMO', cardX + 94, cardY + 215, {
+      fontStr: '900 206px ArchivoVar, sans-serif',
+      steps: 110,
+      totalDx: 46,
+      totalDy: 54,
+      rot: -0.025,
+      tracking: '-3px',
+      palette: 'violet_amber',
+    });
+
+    fullSineWave(ctx, cardX + 98, cardY + 372, 740, 6.2, '#FFAE2B', 8.5, 58, 0.25);
+
+    const ry = cardY + cardH - 86;
+    ctx.save();
+    pill(ctx, cardX + 98, ry - 32, 336, 64, 'rgba(255, 255, 255, 0.08)');
+    ctx.strokeStyle = 'rgba(255, 224, 138, 0.48)';
+    ctx.lineWidth = 2.0;
+    ctx.stroke();
+    text(ctx, '@Rythamo8055', cardX + 266, ry + 2, {
+      font: '700 24px "JetBrains Mono", monospace',
+      fill: '#FFF7E8',
+      tracking: '1px',
+    });
+    text(ctx, 'AI SYSTEMS   ·   CODE   ·   MOTION', cardX + 482, ry + 2, {
+      font: '700 22px ArchivoVar, sans-serif',
+      fill: '#FFE08A',
+      align: 'left',
+      tracking: '3.2px',
+    });
+    ctx.restore();
+
+    text(ctx, 'ARCH // STIPPLE', 380, midY - 26, {
+      font: '700 22px "JetBrains Mono", monospace',
+      fill: 'rgba(255, 247, 232, 0.44)',
+      tracking: '4px',
+    });
+    text(ctx, '3840 × 2160', 380, midY + 22, {
+      font: '700 20px "JetBrains Mono", monospace',
+      fill: 'rgba(255, 224, 138, 0.52)',
+      tracking: '4px',
+    });
+    return canvas.toDataURL('image/png').split(',')[1];
+  }
+
+  // =========================================================================
+  // B3: DARK OBSIDIAN MONOLITH + LOCAL IRIDESCENT THERMAL Ry FOIL STAMP
+  // Now Ry carries full violet->coral->gold gradient color inside the foil + safe inner ticks!
+  // =========================================================================
+  if (concept === 'B3_dark_monolith') {
+    ctx.fillStyle = '#090B15';
+    ctx.fillRect(0, 0, W, H);
+
+    const pPat = ctx.createPattern(getPlateNoiseTile(), 'repeat');
+    if (pPat.setTransform && typeof DOMMatrix !== 'undefined') pPat.setTransform(new DOMMatrix().scale(1.2));
+    ctx.fillStyle = pPat;
+    ctx.fillRect(0, 0, W, H);
+
+    const gLeft = ctx.createRadialGradient(540, midY, 80, 540, midY, 1550);
+    gLeft.addColorStop(0.0, 'rgba(104, 58, 245, 0.30)');
+    gLeft.addColorStop(0.5, 'rgba(55, 26, 140, 0.12)');
+    gLeft.addColorStop(1.0, 'rgba(9, 11, 21, 0.0)');
+    ctx.fillStyle = gLeft;
+    ctx.fillRect(0, 0, W, H);
+
+    const gRight = ctx.createRadialGradient(2720, midY, 80, 2720, midY, 1320);
+    gRight.addColorStop(0.0, 'rgba(255, 165, 92, 0.28)');
+    gRight.addColorStop(0.45, 'rgba(255, 58, 128, 0.16)');
+    gRight.addColorStop(1.0, 'rgba(9, 11, 21, 0.0)');
+    ctx.fillStyle = gRight;
+    ctx.fillRect(0, 0, W, H);
+
+    // Horizon guide lines + inner safe crosshair ticks cleanly inside 3840x634 desktop viewport!
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 224, 138, 0.16)';
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(0, sy + 24); ctx.lineTo(W, sy + 24);
+    ctx.moveTo(0, sy + sh - 24); ctx.lineTo(W, sy + sh - 24);
+    ctx.stroke();
+
+    drawCrosshair(ctx, sx, sy + 24, 18, 'rgba(255, 224, 138, 0.65)', 2.4);
+    drawCrosshair(ctx, sx + sw, sy + 24, 18, 'rgba(255, 224, 138, 0.65)', 2.4);
+    drawCrosshair(ctx, sx, sy + sh - 24, 18, 'rgba(255, 224, 138, 0.65)', 2.4);
+    drawCrosshair(ctx, sx + sw, sy + sh - 24, 18, 'rgba(255, 224, 138, 0.65)', 2.4);
+    ctx.restore();
+
+    // Iridescent thermal brushed Ry stamp cleanly mapped over the emblem box!
+    ctx.save();
+    ctx.shadowColor = 'rgba(255, 140, 82, 0.34)';
+    ctx.shadowBlur = 78;
+    drawVectorRy(ctx, paths, 2720, midY + 4, 1.34, 'thermal_local', '#FFE08A');
+    ctx.restore();
+
+    ctx.save();
+    gem(ctx, 410, midY, 64, 92, -16);
+    ctx.strokeStyle = 'rgba(138, 118, 255, 0.38)';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+    gem(ctx, 3430, midY, 64, 92, 16);
+    ctx.strokeStyle = 'rgba(255, 200, 120, 0.38)';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+    ctx.restore();
+
+    drawExtrudedText4K(ctx, 'RYTHAMO', sx + 64, midY - 62, {
+      fontStr: '900 224px ArchivoVar, sans-serif',
+      steps: 120,
+      totalDx: 52,
+      totalDy: 60,
+      rot: -0.022,
+      tracking: '-3px',
+      palette: 'thermal',
+    });
+
+    fullSineWave(ctx, sx + 68, midY + 128, 720, 6.2, '#FFAE2B', 8.5, 56, 0.25);
+
+    const rowY = sy + sh - 92;
+    ctx.save();
+    pill(ctx, sx + 68, rowY - 34, 344, 68, 'rgba(255, 255, 255, 0.06)');
+    ctx.strokeStyle = 'rgba(255, 224, 138, 0.52)';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+    text(ctx, '@Rythamo8055', sx + 240, rowY + 2, {
+      font: '700 25px "JetBrains Mono", monospace',
+      fill: '#FFF7E8',
+      tracking: '1px',
+    });
+    text(ctx, 'AI SYSTEMS   ·   CODE   ·   MOTION', sx + 462, rowY + 2, {
+      font: '700 23px ArchivoVar, sans-serif',
+      fill: '#FFE08A',
+      align: 'left',
+      tracking: '3.6px',
+    });
+    ctx.restore();
+    return canvas.toDataURL('image/png').split(',')[1];
+  }
+
+  // =========================================================================
+  // B4: BENTO M3 MODULAR GRID BANNER (Rebalanced tighter typography + larger flower tile!)
+  // =========================================================================
+  renderShaderField(ctx, W, H, 5, 11.4, 0.58);
+
+  ctx.save();
+  const vig = ctx.createLinearGradient(0, 0, 0, H);
+  vig.addColorStop(0.0, 'rgba(8, 10, 18, 0.56)');
+  vig.addColorStop(0.32, 'rgba(8, 10, 18, 0.0)');
+  vig.addColorStop(0.68, 'rgba(8, 10, 18, 0.0)');
+  vig.addColorStop(1.0, 'rgba(8, 10, 18, 0.56)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+
+  const bPad = 26;
+  ctx.save();
+  slanted(ctx, 180, sy + 52, 520, sh - 104, 42, 42);
+  ctx.fillStyle = 'rgba(9, 11, 21, 0.56)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  fullSineWave(ctx, 250, midY, 370, 5.0, 'rgba(255, 224, 138, 0.44)', 10, 52, 0.2);
+
+  slanted(ctx, sx + sw + 60, sy + 52, 520, sh - 104, 42, 42);
+  ctx.fillStyle = 'rgba(9, 11, 21, 0.56)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  fullSineWave(ctx, sx + sw + 130, midY, 370, 5.0, 'rgba(255, 174, 43, 0.48)', 10, 52, 1.8);
+  ctx.restore();
+
+  // Balanced Bento sizing: Main hero fits RYTHAMO tight & bold (~1420px wide), Flower Bento uses taller badge + 3 sleek pills!
+  const m1X = sx + 12, m1Y = sy + 26, m1W = 1480, m1H = sh - 52;
+  const m2X = m1X + m1W + bPad, m2Y = sy + 26, m2W = (sx + sw - 12) - m2X, m2H = 408;
+  const m3Y = m2Y + m2H + 20, m3H = m1H - m2H - 20;
+
+  pctx.clearRect(0, 0, W, H);
+  pctx.save();
+  squircle(pctx, m1X, m1Y, m1W, m1H, 68);
+  pctx.fillStyle = 'rgba(9, 11, 21, 0.94)';
+  pctx.fill();
+
+  squircle(pctx, m2X, m2Y, m2W, m2H, 68);
+  pctx.fillStyle = 'rgba(9, 11, 21, 0.94)';
+  pctx.fill();
+
+  const fCx = m2X + m2W / 2, fCy = m2Y + m2H / 2;
+  pctx.globalCompositeOperation = 'destination-out';
+  flower(pctx, fCx, fCy, 168, 8, 22.5);
+  pctx.fillStyle = '#fff';
+  pctx.fill();
+  pctx.restore();
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.62)';
+  ctx.shadowBlur = 54;
+  ctx.shadowOffsetY = 20;
+  ctx.drawImage(plate, 0, 0);
+  ctx.restore();
+
+  ctx.save();
+  squircle(ctx, m1X, m1Y, m1W, m1H, 68);
+  ctx.strokeStyle = 'rgba(255, 224, 138, 0.36)';
+  ctx.lineWidth = 2.6;
+  ctx.stroke();
+
+  squircle(ctx, m2X, m2Y, m2W, m2H, 68);
+  ctx.strokeStyle = 'rgba(255, 224, 138, 0.36)';
+  ctx.lineWidth = 2.6;
+  ctx.stroke();
+
+  flower(ctx, fCx, fCy, 168, 8, 22.5);
+  ctx.strokeStyle = '#FFE08A';
+  ctx.lineWidth = 4.4;
+  ctx.stroke();
+  ctx.restore();
+
+  drawVectorRy(ctx, paths, fCx, fCy + 2, 0.525, 'dark_grain');
+
+  const chipLabels = [
+    ['AI SYSTEMS', '#FFE08A'],
+    ['CODE', '#FF9EC7'],
+    ['MOTION', '#9EDBFF'],
+  ];
+  const gap = 16;
+  const chipW = (m2W - gap * 2) / 3;
+  chipLabels.forEach(([lbl, col], i) => {
+    const cx = m2X + i * (chipW + gap);
+    ctx.save();
+    pill(ctx, cx, m3Y, chipW, m3H, 'rgba(9, 11, 21, 0.93)');
+    ctx.strokeStyle = col;
+    ctx.globalAlpha = 0.52;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+    ctx.globalAlpha = 1.0;
+    text(ctx, lbl, cx + chipW / 2, m3Y + m3H / 2 + 2, {
+      font: '700 20px ArchivoVar, sans-serif',
+      fill: col,
+      tracking: '2.2px',
+    });
+    ctx.restore();
+  });
+
+  // Bigger punchier RYTHAMO filling Bento Card 1 effortlessly with zero dead black hole!
+  drawExtrudedText4K(ctx, 'RYTHAMO', m1X + 86, m1Y + 216, {
+    fontStr: '900 228px ArchivoVar, sans-serif',
+    steps: 115,
+    totalDx: 48,
+    totalDy: 56,
+    rot: -0.022,
+    tracking: '-3px',
+    palette: 'thermal',
+  });
+
+  fullSineWave(ctx, m1X + 90, m1Y + 382, 740, 6.2, '#FFAE2B', 8.2, 56, 0.25);
+
+  const bRowY = m1Y + m1H - 82;
+  ctx.save();
+  pill(ctx, m1X + 90, bRowY - 32, 340, 64, 'rgba(255, 255, 255, 0.08)');
+  ctx.strokeStyle = 'rgba(255, 224, 138, 0.48)';
+  ctx.lineWidth = 2.0;
+  ctx.stroke();
+  text(ctx, '@Rythamo8055', m1X + 260, bRowY + 2, {
+    font: '700 24px "JetBrains Mono", monospace',
+    fill: '#FFF7E8',
+    tracking: '1px',
+  });
+  text(ctx, 'CHANNEL · YOUTUBE', m1X + 484, bRowY + 2, {
+    font: '700 21px "JetBrains Mono", monospace',
+    fill: 'rgba(255, 224, 138, 0.72)',
+    align: 'left',
+    tracking: '3.0px',
+  });
+  ctx.restore();
+
+  return canvas.toDataURL('image/png').split(',')[1];
+};
+</script>
+</body>
+</html>

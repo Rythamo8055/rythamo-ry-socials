@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+<defs>
+<clipPath id="canvas_clip"><rect x="0" y="0" width="1080" height="1350"/></clipPath>
+<filter id="grain_fx" x="0%" y="0%" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="3" stitchTiles="stitch" result="noise"/><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.055 0"/></filter>
+<filter id="soft_glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="58"/></filter>
+<filter id="card_shadow" x="-15%" y="-15%" width="130%" height="130%"><feDropShadow dx="0" dy="14" stdDeviation="20" flood-color="#000000" flood-opacity="0.32"/></filter>
+</defs>
+<g clip-path="url(#canvas_clip)">
+<rect width="1080" height="1350" fill="#0B0E20"/>
+<rect x="72.0" y="34.0" width="95.1" height="8.0" fill="#9FAFFF" rx="4.0" opacity="0.620"/>
+<rect x="177.1" y="34.0" width="95.1" height="8.0" fill="#9FAFFF" rx="4.0" opacity="0.620"/>
+<rect x="282.2" y="34.0" width="95.1" height="8.0" fill="#9FAFFF" rx="4.0" opacity="0.620"/>
+<rect x="387.3" y="34.0" width="95.1" height="8.0" fill="#9FAFFF" rx="4.0" opacity="0.620"/>
+<rect x="492.4" y="32.5" width="95.1" height="11.0" fill="#E5FF3B" rx="5.5"/>
+<rect x="597.6" y="34.5" width="95.1" height="7.0" fill="#FFFFFF" rx="3.5" opacity="0.200"/>
+<rect x="702.7" y="34.5" width="95.1" height="7.0" fill="#FFFFFF" rx="3.5" opacity="0.200"/>
+<rect x="807.8" y="34.5" width="95.1" height="7.0" fill="#FFFFFF" rx="3.5" opacity="0.200"/>
+<rect x="912.9" y="34.5" width="95.1" height="7.0" fill="#FFFFFF" rx="3.5" opacity="0.200"/>
+<path d="M 121.26 47.77 C 133.75 32.59, 146.25 32.59, 158.74 47.77 L 174.66 67.12 C 182.78 76.98, 193.20 81.30, 205.92 80.06 L 230.86 77.64 C 250.43 75.74, 259.26 84.57, 257.36 104.14 L 254.94 129.08 C 253.70 141.80, 258.02 152.22, 267.88 160.34 L 287.23 176.26 C 302.41 188.75, 302.41 201.25, 287.23 213.74 L 267.88 229.66 C 258.02 237.78, 253.70 248.20, 254.94 260.92 L 257.36 285.86 C 259.26 305.43, 250.43 314.26, 230.86 312.36 L 205.92 309.94 C 193.20 308.70, 182.78 313.02, 174.66 322.88 L 158.74 342.23 C 146.25 357.41, 133.75 357.41, 121.26 342.23 L 105.34 322.88 C 97.22 313.02, 86.80 308.70, 74.08 309.94 L 49.14 312.36 C 29.57 314.26, 20.74 305.43, 22.64 285.86 L 25.06 260.92 C 26.30 248.20, 21.98 237.78, 12.12 229.66 L -7.23 213.74 C -22.41 201.25, -22.41 188.75, -7.23 176.26 L 12.12 160.34 C 21.98 152.22, 26.30 141.80, 25.06 129.08 L 22.64 104.14 C 20.74 84.57, 29.57 75.74, 49.14 77.64 L 74.08 80.06 C 86.80 81.30, 97.22 76.98, 105.34 67.12 L 121.26 47.77 Z" fill="none" stroke="#9FAFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.140"/>
+<path d="M 913.25 938.52 C 931.08 926.17, 948.92 926.17, 966.75 938.52 L 976.05 944.96 C 990.78 955.15, 1007.06 961.08, 1024.90 962.74 L 1036.17 963.78 C 1057.76 965.79, 1071.42 977.25, 1077.14 998.17 L 1080.13 1009.08 C 1084.86 1026.36, 1093.52 1041.37, 1106.12 1054.10 L 1114.08 1062.15 C 1129.34 1077.56, 1132.43 1095.12, 1123.37 1114.83 L 1118.64 1125.11 C 1111.16 1141.38, 1108.15 1158.45, 1109.62 1176.30 L 1110.54 1187.58 C 1112.32 1209.19, 1103.40 1224.63, 1083.80 1233.90 L 1073.57 1238.74 C 1057.37 1246.40, 1044.10 1257.54, 1033.74 1272.16 L 1027.20 1281.39 C 1014.67 1299.09, 997.92 1305.19, 976.94 1299.69 L 965.99 1296.82 C 948.66 1292.27, 931.34 1292.27, 914.01 1296.82 L 903.06 1299.69 C 882.08 1305.19, 865.33 1299.09, 852.80 1281.39 L 846.26 1272.16 C 835.90 1257.54, 822.63 1246.40, 806.43 1238.74 L 796.20 1233.90 C 776.60 1224.63, 767.68 1209.19, 769.46 1187.58 L 770.38 1176.30 C 771.85 1158.45, 768.84 1141.38, 761.36 1125.11 L 756.63 1114.83 C 747.57 1095.12, 750.66 1077.56, 765.92 1062.15 L 773.88 1054.10 C 786.48 1041.37, 795.14 1026.36, 799.87 1009.08 L 802.86 998.17 C 808.58 977.25, 822.24 965.79, 843.83 963.78 L 855.10 962.74 C 872.94 961.08, 889.22 955.15, 903.95 944.96 L 913.25 938.52 Z" fill="none" stroke="#E5FF3B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.140"/>
+<text x="72.0" y="138.0" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-weight="900" font-size="86.0" text-anchor="start" letter-spacing="-3.00">OPEN</text>
+<text x="72.0" y="224.0" fill="#E5FF3B" font-family="Montserrat, sans-serif" font-weight="900" font-size="86.0" text-anchor="start" letter-spacing="-3.00">SOURCE.</text>
+<text x="1008.0" y="116.0" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-weight="900" font-size="36.0" text-anchor="end" letter-spacing="-2.00">Rythamo</text>
+<text x="1008.0" y="142.0" fill="#9FAFFF" font-family="Montserrat, sans-serif" font-weight="700" font-size="18.0" text-anchor="end" letter-spacing="0.40">Vishnu</text>
+<path d="M 774.44 201.82 C 786.71 188.14, 796.86 189.56, 804.88 206.10 L 820.45 238.19 C 825.64 248.89, 833.89 252.39, 845.19 248.70 L 879.10 237.60 C 896.56 231.89, 904.64 238.19, 903.32 256.53 L 900.75 292.11 C 899.90 303.97, 905.29 311.12, 916.93 313.57 L 951.84 320.92 C 969.82 324.70, 973.66 334.20, 963.35 349.41 L 943.34 378.95 C 936.67 388.79, 937.77 397.69, 946.62 405.62 L 973.18 429.44 C 986.86 441.71, 985.44 451.86, 968.90 459.88 L 936.81 475.45 C 926.11 480.64, 922.61 488.89, 926.30 500.19 L 937.40 534.10 C 943.11 551.56, 936.81 559.64, 918.47 558.32 L 882.89 555.75 C 871.03 554.90, 863.88 560.29, 861.43 571.93 L 854.08 606.84 C 850.30 624.82, 840.80 628.66, 825.59 618.35 L 796.05 598.34 C 786.21 591.67, 777.31 592.77, 769.38 601.62 L 745.56 628.18 C 733.29 641.86, 723.14 640.44, 715.12 623.90 L 699.55 591.81 C 694.36 581.11, 686.11 577.61, 674.81 581.30 L 640.90 592.40 C 623.44 598.11, 615.36 591.81, 616.68 573.47 L 619.25 537.89 C 620.10 526.03, 614.71 518.88, 603.07 516.43 L 568.16 509.08 C 550.18 505.30, 546.34 495.80, 556.65 480.59 L 576.66 451.05 C 583.33 441.21, 582.23 432.31, 573.38 424.38 L 546.82 400.56 C 533.14 388.29, 534.56 378.14, 551.10 370.12 L 583.19 354.55 C 593.89 349.36, 597.39 341.11, 593.70 329.81 L 582.60 295.90 C 576.89 278.44, 583.19 270.36, 601.53 271.68 L 637.11 274.25 C 648.97 275.10, 656.12 269.71, 658.57 258.07 L 665.92 223.16 C 669.70 205.18, 679.20 201.34, 694.41 211.65 L 723.95 231.66 C 733.79 238.33, 742.69 237.23, 750.62 228.38 L 774.44 201.82 Z" fill="#E5FF3B" filter="url(#card_shadow)"/>
+<text x="760.0" y="336.0" fill="#0B0E20" font-family="&#x27;Source Code Pro&#x27;, monospace" font-weight="700" font-size="15.0" text-anchor="middle" letter-spacing="1.50">UPSTREAM STARS</text>
+<text x="760.0" y="452.0" fill="#0B0E20" font-family="Anton, sans-serif" font-weight="700" font-size="96.0" text-anchor="middle" letter-spacing="-2.00">51K★</text>
+<text x="760.0" y="498.0" fill="#0B0E20" font-family="Montserrat, sans-serif" font-weight="900" font-size="16.0" text-anchor="middle">TARGETED IN 2026</text>
+<path d="M 136.0 286.0 L 398.0 286.0 Q 462.0 286.0 462.0 350.0 L 462.0 490.0 Q 462.0 554.0 398.0 554.0 L 136.0 554.0 Q 72.0 554.0 72.0 490.0 L 72.0 350.0 Q 72.0 286.0 136.0 286.0 Z" fill="#465DFF" filter="url(#card_shadow)"/>
+<text x="267.0" y="452.0" fill="#FFFFFF" font-family="Anton, sans-serif" font-weight="700" font-size="140.0" text-anchor="middle">11</text>
+<text x="267.0" y="504.0" fill="#E5FF3B" font-family="Montserrat, sans-serif" font-weight="900" font-size="22.0" text-anchor="middle" letter-spacing="1.20">PULL REQUESTS</text>
+<rect x="72.0" y="656.0" width="936.0" height="150.0" fill="#19214A" rx="75.0"/>
+<rect x="94.0" y="678.0" width="200.0" height="106.0" fill="#4EF59E" rx="53.0"/>
+<text x="194.0" y="744.0" fill="#0B0E20" font-family="Anton, sans-serif" font-weight="700" font-size="44.0" text-anchor="middle">MERGED</text>
+<text x="326.0" y="724.0" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-weight="900" font-size="34.0" text-anchor="start">HKUDS / LightRAG</text>
+<text x="326.0" y="764.0" fill="#4EF59E" font-family="&#x27;Source Code Pro&#x27;, monospace" font-weight="700" font-size="18.0" text-anchor="start">41,050★  ·  AI RAG ENGINE</text>
+<path d="M 96.32 866.00 C 101.44 842.00, 176.32 830.00, 320.96 830.00 L 791.04 830.00 C 935.68 830.00, 1005.44 842.00, 1000.32 866.00 L 983.68 944.00 C 978.56 968.00, 903.68 980.00, 759.04 980.00 L 288.96 980.00 C 144.32 980.00, 74.56 968.00, 79.68 944.00 L 96.32 866.00 Z" fill="#9FAFFF"/>
+<rect x="112.0" y="852.0" width="178.0" height="106.0" fill="#0B0E20" rx="53.0"/>
+<text x="201.0" y="920.0" fill="#E5FF3B" font-family="Anton, sans-serif" font-weight="700" font-size="44.0" text-anchor="middle">7 PRs</text>
+<text x="324.0" y="900.0" fill="#0B0E20" font-family="Montserrat, sans-serif" font-weight="900" font-size="34.0" text-anchor="start">sktime / sktime</text>
+<text x="324.0" y="940.0" fill="#19214A" font-family="&#x27;Source Code Pro&#x27;, monospace" font-weight="700" font-size="18.0" text-anchor="start">10,117★  ·  ML FORECASTING FIXES</text>
+<rect x="72.0" y="1004.0" width="936.0" height="150.0" fill="#FF4D8D" rx="75.0"/>
+<rect x="94.0" y="1026.0" width="178.0" height="106.0" fill="#FFFFFF" rx="53.0"/>
+<text x="183.0" y="1092.0" fill="#0B0E20" font-family="Anton, sans-serif" font-weight="700" font-size="44.0" text-anchor="middle">QML</text>
+<text x="306.0" y="1072.0" fill="#0B0E20" font-family="Montserrat, sans-serif" font-weight="900" font-size="34.0" text-anchor="start">dux-plugin-registry</text>
+<text x="306.0" y="1112.0" fill="#FFF2F7" font-family="&#x27;Source Code Pro&#x27;, monospace" font-weight="700" font-size="18.0" text-anchor="start">109★  ·  BLUETOOTH USAGE PLUGIN</text>
+<text x="72.0" y="1292.0" fill="#9FAFFF" font-family="Montserrat, sans-serif" font-weight="800" font-size="16.0" text-anchor="start">Rythamo · Vishnu</text>
+<text x="1008.0" y="1292.0" fill="#E5FF3B" font-family="&#x27;Source Code Pro&#x27;, monospace" font-weight="700" font-size="15.0" text-anchor="end">ALL REAL GITHUB DATA</text>
+<rect width="1080" height="1350" filter="url(#grain_fx)" opacity="0.85"/>
+</g>
+</svg>

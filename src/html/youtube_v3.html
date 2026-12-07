@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rythamo v3 — Ry (V-in-y) Monogram & M3 Micro-Doodle Banner</title>
+<style>
+  @font-face { font-family: 'AntonLocal'; src: url('../assets/Anton-Regular.ttf') format('truetype'); font-weight: 400; }
+  @font-face { font-family: 'ArchivoVar'; src: url('../assets/Archivo-Variable.ttf') format('truetype-variations'); font-weight: 100 900; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #090b15; display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<canvas id="c" width="2560" height="1440"></canvas>
+<script src="./lib/m3.js"></script>
+<script src="./lib/grain-shaders.js"></script>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const bgCanvas = document.createElement('canvas');
+const bgCtx = bgCanvas.getContext('2d');
+const plate = document.createElement('canvas');
+const pctx = plate.getContext('2d');
+
+function setSize(W, H) {
+  canvas.width = bgCanvas.width = plate.width = W;
+  canvas.height = bgCanvas.height = plate.height = H;
+}
+
+function cleanSineWave(targetCtx, x, y, w, strokeW, col, amp = 5.5, waveLen = 38, phase = 0) {
+  targetCtx.save();
+  targetCtx.strokeStyle = col;
+  targetCtx.lineWidth = strokeW;
+  targetCtx.lineCap = 'round';
+  targetCtx.lineJoin = 'round';
+  targetCtx.beginPath();
+  const steps = Math.max(48, Math.round(w / 4));
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps;
+    const px = x + u * w;
+    const env = Math.sin(Math.min(1, u * 8) * (Math.PI / 2)) * Math.sin(Math.min(1, (1 - u) * 8) * (Math.PI / 2));
+    const py = y + Math.sin((px / waveLen) * Math.PI * 2 + phase) * amp * env;
+    if (i === 0) targetCtx.moveTo(px, py);
+    else targetCtx.lineTo(px, py);
+  }
+  targetCtx.stroke();
+  targetCtx.restore();
+}
+
+function drawExtrudedText(targetCtx, str, x, y, opts = {}) {
+  const {
+    size = 152,
+    depth = 34,
+    dx = 1.45,
+    dy = 1.65,
+    rot = -0.036,
+    scaleX = 0.94,
+    faceCol = '#FFF7E8',
+    rimCol = 'rgba(255, 224, 138, 0.72)',
+    hueStart = 278,
+    hueEnd = 394,
+    satBase = 72,
+    litStart = 14,
+    litEnd = 58,
+    tracking = '-3px',
+    align = 'left',
+  } = opts;
+
+  targetCtx.save();
+  targetCtx.translate(x, y);
+  targetCtx.rotate(rot);
+  targetCtx.scale(scaleX, 1);
+  targetCtx.font = `400 ${size}px AntonLocal, sans-serif`;
+  targetCtx.textAlign = align;
+  targetCtx.textBaseline = 'middle';
+  if ('letterSpacing' in targetCtx) targetCtx.letterSpacing = tracking;
+
+  targetCtx.save();
+  targetCtx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+  targetCtx.shadowBlur = 24;
+  targetCtx.shadowOffsetX = depth * dx + 6;
+  targetCtx.shadowOffsetY = depth * dy + 10;
+  targetCtx.fillStyle = '#090B15';
+  targetCtx.fillText(str, 0, 0);
+  targetCtx.restore();
+
+  for (let i = depth; i >= 1; i--) {
+    const f = i / depth;
+    const rawH = hueStart + (1 - f) * (hueEnd - hueStart);
+    const h = ((rawH % 360) + 360) % 360;
+    const sat = satBase + (1 - f) * 18;
+    const lit = litStart + Math.pow(1 - f, 1.15) * (litEnd - litStart);
+    targetCtx.fillStyle = `hsl(${h.toFixed(0)}, ${sat.toFixed(0)}%, ${lit.toFixed(0)}%)`;
+    targetCtx.fillText(str, i * dx, i * dy);
+  }
+
+  targetCtx.fillStyle = faceCol;
+  targetCtx.fillText(str, 0, 0);
+
+  if (rimCol) {
+    targetCtx.strokeStyle = rimCol;
+    targetCtx.lineWidth = 2.2;
+    targetCtx.strokeText(str, 0, 0);
+  }
+  targetCtx.restore();
+}
+
+/**
+ * Custom 'Ry' Monogram where the upper fork of 'y' integrates a sharp uppercase 'V'.
+ * Modes:
+ *   'A': Unified obsidian ink 'R' + bespoke sharp 'V'-cupped 'y' with tiny gold/magenta gem spark
+ *   'B': Two-tone 'R' (obsidian) + crisp warm-rose highlighted 'V' upper arms flowing cleanly into obsidian tail
+ *   'C': Tight editorial 'Ry' where miniature crisp 'V' nests playfully directly in the upper fork of bold 'y'
+ */
+function drawRyMark(targetCtx, cx, cy, scale = 1.0, mode = 'A') {
+  targetCtx.save();
+  targetCtx.translate(cx, cy);
+  targetCtx.scale(scale, scale);
+
+  // Clean bold 'R' slightly left of center
+  targetCtx.font = '900 186px ArchivoVar, sans-serif';
+  targetCtx.textAlign = 'center';
+  targetCtx.textBaseline = 'middle';
+  if ('letterSpacing' in targetCtx) targetCtx.letterSpacing = '-4px';
+  targetCtx.fillStyle = '#090B15';
+  targetCtx.fillText('R', -58, -4);
+
+  if (mode === 'A') {
+    // Architectural butt-cap 'V' fork seamlessly swept into clean 'y' tail + micro gem
+    targetCtx.save();
+    targetCtx.lineCap = 'butt';
+    targetCtx.lineJoin = 'miter';
+    targetCtx.fillStyle = '#090B15';
+
+    // Left arm of 'V' (clean flat top terminal matching Archivo stroke thickness ~32px)
+    targetCtx.beginPath();
+    targetCtx.moveTo(4, -56);
+    targetCtx.lineTo(38, -56);
+    targetCtx.lineTo(62, 16);
+    targetCtx.lineTo(38, 32);
+    targetCtx.closePath();
+    targetCtx.fill();
+
+    // Right arm of 'V' flowing continuously down into crisp tapered tail
+    targetCtx.beginPath();
+    targetCtx.moveTo(74, -56);
+    targetCtx.lineTo(108, -56);
+    targetCtx.lineTo(54, 72);
+    targetCtx.bezierCurveTo(44, 92, 24, 98, 2, 96);
+    targetCtx.lineTo(6, 70);
+    targetCtx.bezierCurveTo(22, 70, 30, 66, 36, 50);
+    targetCtx.closePath();
+    targetCtx.fill();
+
+    globalThis.M3.gem(targetCtx, 56, -34, 16, 16, 4);
+    targetCtx.fillStyle = '#FF2E7E';
+    targetCtx.fill();
+    targetCtx.restore();
+  } else if (mode === 'B') {
+    // Two-tone foundry cut: dark 'R' + crimson-magenta sharp 'V' resting cleanly on dark descender tail
+    targetCtx.save();
+    targetCtx.fillStyle = '#090B15';
+    targetCtx.beginPath();
+    targetCtx.moveTo(48, 22);
+    targetCtx.lineTo(76, 18);
+    targetCtx.lineTo(54, 72);
+    targetCtx.bezierCurveTo(44, 92, 24, 98, 2, 96);
+    targetCtx.lineTo(6, 70);
+    targetCtx.bezierCurveTo(22, 70, 30, 66, 38, 48);
+    targetCtx.closePath();
+    targetCtx.fill();
+
+    // Crisp V in crimson-magenta forming the upper arms of 'y'
+    targetCtx.fillStyle = '#D91B5C';
+    targetCtx.beginPath();
+    targetCtx.moveTo(4, -56);
+    targetCtx.lineTo(36, -56);
+    targetCtx.lineTo(56, 8);
+    targetCtx.lineTo(76, -56);
+    targetCtx.lineTo(108, -56);
+    targetCtx.lineTo(70, 36);
+    targetCtx.lineTo(42, 36);
+    targetCtx.closePath();
+    targetCtx.fill();
+    targetCtx.restore();
+  } else {
+    // Mode C: Bold clean Archivo 'y' with crisp gold/amber chevron 'V' inlaid cleanly in upper Y cup
+    targetCtx.font = '900 186px ArchivoVar, sans-serif';
+    targetCtx.fillStyle = '#090B15';
+    targetCtx.fillText('y', 56, -4);
+
+    targetCtx.save();
+    targetCtx.fillStyle = '#FF2E7E';
+    targetCtx.beginPath();
+    targetCtx.moveTo(38, -50);
+    targetCtx.lineTo(49, -50);
+    targetCtx.lineTo(57, -26);
+    targetCtx.lineTo(65, -50);
+    targetCtx.lineTo(76, -50);
+    targetCtx.lineTo(61, -12);
+    targetCtx.lineTo(53, -12);
+    targetCtx.closePath();
+    targetCtx.fill();
+    targetCtx.restore();
+  }
+
+  targetCtx.restore();
+}
+
+/**
+ * Draw tasteful, crisp M3-only geometric doodles centered between RYTHAMO headline and M3.flower portal.
+ */
+function drawM3DoodleField(targetCtx, clipFn, areaX, areaY, areaW, areaH, midStart, midEnd) {
+  const { cookie, sunny, clover, flower, arch, gem, squircle, puffy, pill, radialClock } = globalThis.M3;
+  const span = Math.max(120, midEnd - midStart);
+  const mx = (u) => midStart + span * u;
+  const my = (v) => areaY + areaH * v;
+
+  targetCtx.save();
+  clipFn(targetCtx);
+
+  // Subtle architectural dot grid
+  targetCtx.fillStyle = 'rgba(255, 224, 138, 0.11)';
+  for (let gx = areaX + 36; gx < areaX + areaW; gx += 40) {
+    for (let gy = areaY + 28; gy < areaY + areaH; gy += 40) {
+      targetCtx.fillRect(gx, gy, 1.5, 1.5);
+    }
+  }
+
+  // Smooth rhythmic sine threads linking text zone -> flower zone
+  cleanSineWave(targetCtx, mx(0.02), my(0.32), span * 0.94, 2.4, 'rgba(255, 184, 60, 0.44)', 13, 66, 0.2);
+  cleanSineWave(targetCtx, mx(0.06), my(0.68), span * 0.88, 2.0, 'rgba(255, 46, 126, 0.38)', 10, 54, 1.8);
+
+  // Clean, higher-legibility M3-only geometric doodle constellation strictly inside safe span
+  const doodles = [
+    { fn: (c) => sunny(c, mx(0.14), my(0.22), 26, true, 12), col: 'rgba(255, 224, 138, 0.56)', w: 2.0, fill: 'rgba(255, 174, 43, 0.10)' },
+    { fn: (c) => clover(c, mx(0.34), my(0.49), 36, 4, 24), col: 'rgba(255, 255, 255, 0.28)', w: 1.8, fill: 'rgba(255, 224, 138, 0.08)' },
+    { fn: (c) => gem(c, mx(0.56), my(0.22), 28, 28, 8), col: 'rgba(255, 46, 126, 0.68)', w: 2.0, fill: 'rgba(255, 46, 126, 0.12)' },
+    { fn: (c) => cookie(c, mx(0.76), my(0.52), 42, 9, 14), col: 'rgba(255, 224, 138, 0.48)', w: 2.0, fill: 'rgba(255, 174, 43, 0.07)' },
+    { fn: (c) => puffy(c, mx(0.22), my(0.78), 40, 30), col: 'rgba(255, 255, 255, 0.26)', w: 1.8, fill: false },
+    { fn: (c) => arch(c, mx(0.46), my(0.68), 44, 58, 12), col: 'rgba(255, 174, 43, 0.52)', w: 1.8, fill: 'rgba(255, 224, 138, 0.09)' },
+    { fn: (c) => flower(c, mx(0.86), my(0.20), 24, 8, 15), col: 'rgba(255, 224, 138, 0.52)', w: 1.8, fill: 'rgba(255, 224, 138, 0.08)' },
+    { fn: (c) => squircle(c, mx(0.82), my(0.80), 36, 36, 12), col: 'rgba(155, 123, 255, 0.54)', w: 1.8, fill: 'rgba(155, 123, 255, 0.10)' },
+    // Miniature trailing sparkle doodles at outer flower margin
+    { fn: (c) => gem(c, areaX + areaW - 95, my(0.18), 16, 16, 4), col: 'rgba(255, 224, 138, 0.55)', w: 1.6, fill: 'rgba(255, 224, 138, 0.22)' },
+    { fn: (c) => clover(c, areaX + areaW - 76, my(0.84), 22, 4, 45), col: 'rgba(255, 46, 126, 0.50)', w: 1.6, fill: false },
+  ];
+
+  for (const d of doodles) {
+    targetCtx.save();
+    d.fn(targetCtx);
+    if (d.fill) {
+      targetCtx.fillStyle = d.fill;
+      targetCtx.fill();
+    }
+    targetCtx.strokeStyle = d.col;
+    targetCtx.lineWidth = d.w;
+    targetCtx.stroke();
+    targetCtx.restore();
+  }
+
+  // Tiny M3 radial pulse dial tucked symmetrically inside center ring
+  radialClock(targetCtx, mx(0.56), my(0.48), 16, 18, [4, 7, 5, 9, 6, 8, 4, 10, 7, 5, 8, 6], 1.0, 0, {
+    nightCol: 'rgba(255, 46, 126, 0.45)',
+    peakCol: 'rgba(255, 224, 138, 0.72)',
+    dayCol: 'rgba(255, 255, 255, 0.22)',
+    peakHour: 7,
+    strokeW: 2.2,
+    centerFont: '700 8px monospace',
+    centerLabel: '',
+  });
+
+  // Dashed orbital arcs
+  targetCtx.save();
+  targetCtx.setLineDash([4, 6]);
+  targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+  targetCtx.lineWidth = 1.5;
+  targetCtx.beginPath();
+  targetCtx.arc(mx(0.56), my(0.48), 96, -0.7, 2.0);
+  targetCtx.stroke();
+  targetCtx.restore();
+
+  pill(targetCtx, mx(0.16), my(0.48), 34, 10, 'rgba(255, 174, 43, 0.45)');
+  pill(targetCtx, mx(0.68), my(0.82), 40, 10, 'rgba(255, 46, 126, 0.38)');
+
+  targetCtx.restore();
+}
+
+function renderAvatarFrame(mode) {
+  const W = 1024, H = 1024;
+  setSize(W, H);
+  const { flower } = globalThis.M3;
+
+  globalThis.GrainShaders.renderField(bgCtx, W, H, 5, { seed: 11.4, time: 0.45, grainFps: 0 });
+  ctx.drawImage(bgCanvas, 0, 0);
+
+  pctx.clearRect(0, 0, W, H);
+  pctx.fillStyle = '#090B15';
+  pctx.fillRect(0, 0, W, H);
+  pctx.save();
+  pctx.globalCompositeOperation = 'destination-out';
+  flower(pctx, W / 2, H / 2, 376, 8, 22.5);
+  pctx.fillStyle = '#fff';
+  pctx.fill();
+  pctx.restore();
+  ctx.drawImage(plate, 0, 0);
+
+  ctx.save();
+  flower(ctx, W / 2, H / 2, 376, 8, 22.5);
+  ctx.strokeStyle = '#FFE08A';
+  ctx.lineWidth = 4.2;
+  ctx.stroke();
+  ctx.restore();
+
+  drawRyMark(ctx, W / 2, H / 2, 1.65, mode);
+}
+
+function renderBannerCore(W, H, safeX, safeY, safeW, safeH, ryMode = 'A', showCenterHandle = true) {
+  const { slanted, flower, pill, text } = globalThis.M3;
+
+  globalThis.GrainShaders.renderField(bgCtx, W, H, 5, { seed: 11.4, time: 0.6, grainFps: 0 });
+  ctx.drawImage(bgCanvas, 0, 0);
+
+  if (H > 600) {
+    ctx.save();
+    const vig = ctx.createLinearGradient(0, 0, 0, H);
+    vig.addColorStop(0, 'rgba(8, 10, 18, 0.52)');
+    vig.addColorStop(0.32, 'rgba(8, 10, 18, 0.0)');
+    vig.addColorStop(0.68, 'rgba(8, 10, 18, 0.0)');
+    vig.addColorStop(1, 'rgba(8, 10, 18, 0.52)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+
+  // Dark slanted plate with clean M3.flower cutout
+  pctx.clearRect(0, 0, W, H);
+  pctx.save();
+  slanted(pctx, safeX, safeY, safeW, safeH, 48, 36);
+  pctx.fillStyle = 'rgba(9, 11, 21, 0.94)';
+  pctx.fill();
+
+  const flowerX = safeX + safeW - 245;
+  const flowerY = safeY + safeH / 2;
+  pctx.globalCompositeOperation = 'destination-out';
+  flower(pctx, flowerX, flowerY, 152, 8, 22.5);
+  pctx.fillStyle = '#fff';
+  pctx.fill();
+  pctx.restore();
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.58)';
+  ctx.shadowBlur = 46;
+  ctx.shadowOffsetY = 20;
+  ctx.drawImage(plate, 0, 0);
+  ctx.restore();
+
+  // Layer M3-only geometric doodles strictly inside safe center span (between RYTHAMO & flower)
+  drawM3DoodleField(ctx, (c) => slanted(c, safeX, safeY, safeW, safeH, 48, 36), safeX, safeY, safeW, safeH, safeX + 615, flowerX - 185);
+
+  // Re-punch bright thermal flower cutout cleanly over doodle layer lines
+  ctx.save();
+  flower(ctx, flowerX, flowerY, 152, 8, 22.5);
+  ctx.clip();
+  ctx.drawImage(bgCanvas, 0, 0);
+  ctx.restore();
+
+  ctx.save();
+  slanted(ctx, safeX, safeY, safeW, safeH, 48, 36);
+  ctx.strokeStyle = 'rgba(255,255,255,0.20)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  flower(ctx, flowerX, flowerY, 152, 8, 22.5);
+  ctx.strokeStyle = '#FFE08A';
+  ctx.lineWidth = 3.5;
+  ctx.stroke();
+  ctx.restore();
+
+  // Ry (V-in-y) monogram inside M3.flower portal
+  drawRyMark(ctx, flowerX, flowerY, 0.72, ryMode);
+
+  // 3D Extruded RYTHAMO hero slab on left
+  drawExtrudedText(ctx, 'RYTHAMO', safeX + 86, safeY + 138, {
+    size: 146,
+    depth: 32,
+    dx: 1.45,
+    dy: 1.65,
+    rot: -0.036,
+    scaleX: 0.94,
+    faceCol: '#FFF7E8',
+    rimCol: 'rgba(255, 224, 138, 0.72)',
+    hueStart: 278,
+    hueEnd: 394,
+    tracking: '-3px',
+  });
+
+  cleanSineWave(ctx, safeX + 92, safeY + 246, 330, 4.4, '#FFAE2B', 5.8, 38, 0.25);
+
+  // Clean GitHub @ handle badge directly under RYTHAMO
+  ctx.save();
+  pill(ctx, safeX + 92, safeY + 292, 248, 44, 'rgba(255,255,255,0.10)');
+  ctx.strokeStyle = 'rgba(255, 224, 138, 0.34)';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+  text(ctx, '@Rythamo8055', safeX + 216, safeY + 319, {
+    font: '700 17px "JetBrains Mono", monospace',
+    fill: '#FFF7E8',
+    tracking: '1px',
+  });
+  ctx.restore();
+}
+
+const TARGETS = {
+  Ry_A_avatar: () => renderAvatarFrame('A'),
+  Ry_B_avatar: () => renderAvatarFrame('B'),
+  Ry_C_avatar: () => renderAvatarFrame('C'),
+  youtube_banner_v3: () => {
+    setSize(2560, 1440);
+    renderBannerCore(2560, 1440, 535, 522, 1490, 396, 'A');
+  },
+  social_banner_v3: () => {
+    setSize(1500, 500);
+    renderBannerCore(1500, 500, 215, 48, 1200, 404, 'A');
+  },
+};
+
+window.RENDER_ITEM = async function (key) {
+  await document.fonts.ready;
+  TARGETS[key]();
+  return canvas.toDataURL('image/png').split(',')[1];
+};
+
+window.RENDER_ITEM('youtube_banner_v3');
+</script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rythamo — Thermal M3 Flower × 3D Extrude Socials</title>
+<style>
+  @font-face { font-family: 'AntonLocal'; src: url('../assets/Anton-Regular.ttf') format('truetype'); font-weight: 400; }
+  @font-face { font-family: 'ArchivoVar'; src: url('../assets/Archivo-Variable.ttf') format('truetype-variations'); font-weight: 100 900; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #090b15; display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1500" height="500"></canvas>
+<script src="./lib/m3.js"></script>
+<script src="./lib/grain-shaders.js"></script>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const bgCanvas = document.createElement('canvas');
+const bgCtx = bgCanvas.getContext('2d');
+const plate = document.createElement('canvas');
+const pctx = plate.getContext('2d');
+
+function setSize(W, H) {
+  canvas.width = bgCanvas.width = plate.width = W;
+  canvas.height = bgCanvas.height = plate.height = H;
+}
+
+function cleanSineWave(targetCtx, x, y, w, strokeW, col, amp = 6, waveLen = 40, phase = 0) {
+  targetCtx.save();
+  targetCtx.strokeStyle = col;
+  targetCtx.lineWidth = strokeW;
+  targetCtx.lineCap = 'round';
+  targetCtx.lineJoin = 'round';
+  targetCtx.beginPath();
+  const steps = Math.max(48, Math.round(w / 4));
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps;
+    const px = x + u * w;
+    const env = Math.sin(Math.min(1, u * 8) * (Math.PI / 2)) * Math.sin(Math.min(1, (1 - u) * 8) * (Math.PI / 2));
+    const py = y + Math.sin((px / waveLen) * Math.PI * 2 + phase) * amp * env;
+    if (i === 0) targetCtx.moveTo(px, py);
+    else targetCtx.lineTo(px, py);
+  }
+  targetCtx.stroke();
+  targetCtx.restore();
+}
+
+/** Draw chunky 3D-extruded tilted typography matching kit effect 10-3d-extrude. */
+function drawExtrudedText(targetCtx, str, x, y, opts = {}) {
+  const {
+    size = 152,
+    depth = 38,
+    dx = 1.45,
+    dy = 1.65,
+    rot = -0.042,
+    scaleX = 0.94,
+    faceCol = '#FFF7E8',
+    rimCol = 'rgba(255, 224, 138, 0.72)',
+    tracking = '-4px',
+  } = opts;
+
+  targetCtx.save();
+  targetCtx.translate(x, y);
+  targetCtx.rotate(rot);
+  targetCtx.scale(scaleX, 1);
+  targetCtx.font = `400 ${size}px AntonLocal, sans-serif`;
+  targetCtx.textAlign = 'left';
+  targetCtx.textBaseline = 'middle';
+  if ('letterSpacing' in targetCtx) targetCtx.letterSpacing = tracking;
+
+  // Ambient drop shadow beneath slab
+  targetCtx.save();
+  targetCtx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+  targetCtx.shadowBlur = 24;
+  targetCtx.shadowOffsetX = depth * dx + 6;
+  targetCtx.shadowOffsetY = depth * dy + 10;
+  targetCtx.fillStyle = '#090B15';
+  targetCtx.fillText(str, 0, 0);
+  targetCtx.restore();
+
+  // Thermal gradient extrusion: deep plum -> infrared crimson -> solar gold toward front face
+  for (let i = depth; i >= 1; i--) {
+    const f = i / depth; // 1 = back edge, 0 = front face
+    const hue = 278 + (1 - f) * 116; // 278 violet -> 340 magenta -> 394 (34 amber)
+    const hNorm = hue >= 360 ? hue - 360 : hue;
+    const sat = 68 + (1 - f) * 24;
+    const lit = 14 + Math.pow(1 - f, 1.15) * 44;
+    targetCtx.fillStyle = `hsl(${hNorm.toFixed(0)}, ${sat.toFixed(0)}%, ${lit.toFixed(0)}%)`;
+    targetCtx.fillText(str, i * dx, i * dy);
+  }
+
+  targetCtx.fillStyle = faceCol;
+  targetCtx.fillText(str, 0, 0);
+
+  targetCtx.strokeStyle = rimCol;
+  targetCtx.lineWidth = 2.2;
+  targetCtx.strokeText(str, 0, 0);
+  targetCtx.restore();
+}
+
+function drawEmblemR(targetCtx, cx, cy, size, col = '#090B15') {
+  targetCtx.save();
+  targetCtx.font = `900 ${size}px ArchivoVar, sans-serif`;
+  targetCtx.textAlign = 'center';
+  targetCtx.textBaseline = 'middle';
+  if ('letterSpacing' in targetCtx) targetCtx.letterSpacing = '-2px';
+  targetCtx.fillStyle = col;
+  targetCtx.fillText('R', cx, cy + size * 0.055);
+  targetCtx.restore();
+}
+
+window.RENDER_AVATAR = async function () {
+  await document.fonts.ready;
+  const W = 1024, H = 1024;
+  setSize(W, H);
+  const { flower } = globalThis.M3;
+  const { renderField } = globalThis.GrainShaders;
+
+  renderField(bgCtx, W, H, 5, { seed: 11.4, time: 0.4, grainFps: 0 });
+  ctx.drawImage(bgCanvas, 0, 0);
+
+  pctx.clearRect(0, 0, W, H);
+  pctx.fillStyle = '#090B15';
+  pctx.fillRect(0, 0, W, H);
+  pctx.save();
+  pctx.globalCompositeOperation = 'destination-out';
+  flower(pctx, W / 2, H / 2, 368, 8, 22.5);
+  pctx.fillStyle = '#fff';
+  pctx.fill();
+  pctx.restore();
+
+  ctx.drawImage(plate, 0, 0);
+
+  ctx.save();
+  flower(ctx, W / 2, H / 2, 368, 8, 22.5);
+  ctx.strokeStyle = '#FFE08A';
+  ctx.lineWidth = 4.2;
+  ctx.stroke();
+  ctx.restore();
+
+  drawEmblemR(ctx, W / 2, H / 2, 248, '#090B15');
+  return canvas.toDataURL('image/png').split(',')[1];
+};
+
+window.RENDER_BANNER = async function () {
+  await document.fonts.ready;
+  const W = 1500, H = 500;
+  setSize(W, H);
+  const { slanted, flower, pill, text } = globalThis.M3;
+  const { renderField } = globalThis.GrainShaders;
+
+  renderField(bgCtx, W, H, 5, { seed: 11.4, time: 0.6, grainFps: 0 });
+  ctx.drawImage(bgCanvas, 0, 0);
+
+  pctx.clearRect(0, 0, W, H);
+  pctx.save();
+  slanted(pctx, 215, 48, 1145, 404, 48, 36);
+  pctx.fillStyle = 'rgba(9, 11, 21, 0.93)';
+  pctx.fill();
+
+  pctx.globalCompositeOperation = 'destination-out';
+  flower(pctx, 1140, 250, 156, 8, 22.5);
+  pctx.fillStyle = '#fff';
+  pctx.fill();
+  pctx.restore();
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.52)';
+  ctx.shadowBlur = 42;
+  ctx.shadowOffsetY = 18;
+  ctx.drawImage(plate, 0, 0);
+  ctx.restore();
+
+  ctx.save();
+  slanted(ctx, 215, 48, 1145, 404, 48, 36);
+  ctx.strokeStyle = 'rgba(255,255,255,0.20)';
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+
+  flower(ctx, 1140, 250, 156, 8, 22.5);
+  ctx.strokeStyle = '#FFE08A';
+  ctx.lineWidth = 3.4;
+  ctx.stroke();
+  ctx.restore();
+
+  // Matching 'R' seal inside glowing M3.flower portal
+  drawEmblemR(ctx, 1140, 250, 116, '#090B15');
+
+  // 3D Tilt Extruded 'RYTHAMO' hero slab (aligned clear of left avatar crop & right flower)
+  drawExtrudedText(ctx, 'RYTHAMO', 292, 186, {
+    size: 146,
+    depth: 32,
+    dx: 1.45,
+    dy: 1.65,
+    rot: -0.036,
+    scaleX: 0.94,
+    faceCol: '#FFF7E8',
+    rimCol: 'rgba(255, 224, 138, 0.72)',
+    tracking: '-3px',
+  });
+
+  cleanSineWave(ctx, 298, 294, 320, 4.2, '#FFAE2B', 5.8, 38, 0.25);
+
+  text(ctx, 'AI SYSTEMS  ·  EDGE RUNTIMES  ·  EVALS', 298, 344, {
+    font: '700 15px "JetBrains Mono", monospace',
+    fill: '#FFE08A',
+    align: 'left',
+    tracking: '1.8px',
+  });
+
+  ctx.save();
+  pill(ctx, 298, 372, 264, 38, 'rgba(255,255,255,0.10)');
+  text(ctx, 'github.com/Rythamo8055', 430, 396, {
+    font: '700 13.5px "JetBrains Mono", monospace',
+    fill: '#FFFFFF',
+    tracking: '0.6px',
+  });
+  ctx.restore();
+
+  return canvas.toDataURL('image/png').split(',')[1];
+};
+
+window.RENDER_BANNER();
+</script>
+</body>
+</html>

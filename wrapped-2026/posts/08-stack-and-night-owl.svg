@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+<defs>
+<clipPath id="canvas_clip"><rect x="0" y="0" width="1080" height="1350"/></clipPath>
+<filter id="grain_fx" x="0%" y="0%" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="3" stitchTiles="stitch" result="noise"/><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.055 0"/></filter>
+<filter id="soft_glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="58"/></filter>
+<filter id="card_shadow" x="-15%" y="-15%" width="130%" height="130%"><feDropShadow dx="0" dy="14" stdDeviation="20" flood-color="#000000" flood-opacity="0.32"/></filter>
+</defs>
+<g clip-path="url(#canvas_clip)">
+<rect width="1080" height="1350" fill="#160C24"/>
+<rect x="72.0" y="34.0" width="95.1" height="8.0" fill="#E2BEFF" rx="4.0" opacity="0.620"/>
+<rect x="177.1" y="34.0" width="95.1" height="8.0" fill="#E2BEFF" rx="4.0" opacity="0.620"/>
+<rect x="282.2" y="34.0" width="95.1" height="8.0" fill="#E2BEFF" rx="4.0" opacity="0.620"/>
+<rect x="387.3" y="34.0" width="95.1" height="8.0" fill="#E2BEFF" rx="4.0" opacity="0.620"/>
+<rect x="492.4" y="34.0" width="95.1" height="8.0" fill="#E2BEFF" rx="4.0" opacity="0.620"/>
+<rect x="597.6" y="34.0" width="95.1" height="8.0" fill="#E2BEFF" rx="4.0" opacity="0.620"/>
+<rect x="702.7" y="34.0" width="95.1" height="8.0" fill="#E2BEFF" rx="4.0" opacity="0.620"/>
+<rect x="807.8" y="32.5" width="95.1" height="11.0" fill="#54E3FF" rx="5.5"/>
+<rect x="912.9" y="34.5" width="95.1" height="7.0" fill="#FFFFFF" rx="3.5" opacity="0.200"/>
+<circle cx="240.0" cy="355.0" r="285.0" fill="#7C3AED" opacity="0.450" filter="url(#soft_glow)"/>
+<circle cx="840.0" cy="960.0" r="285.0" fill="#FF4D9E" opacity="0.350" filter="url(#soft_glow)"/>
+<text x="72.0" y="118.0" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-weight="900" font-size="46.0" text-anchor="start" letter-spacing="-2.00">Rythamo</text>
+<text x="72.0" y="148.0" fill="#E2BEFF" font-family="Montserrat, sans-serif" font-weight="700" font-size="22.0" text-anchor="start" letter-spacing="0.40">Vishnu</text>
+<text x="1008.0" y="134.0" fill="#54E3FF" font-family="Montserrat, sans-serif" font-weight="900" font-size="44.0" text-anchor="end" letter-spacing="-1.50">STACK &amp;</text>
+<text x="1008.0" y="182.0" fill="#E2BEFF" font-family="Montserrat, sans-serif" font-weight="900" font-size="44.0" text-anchor="end" letter-spacing="-1.50">HOURS.</text>
+<path d="M 246.48 268.25 C 262.16 242.08, 277.84 242.08, 293.52 268.25 L 312.24 299.50 C 316.08 305.90, 321.63 308.20, 328.87 306.38 L 364.20 297.53 C 393.80 290.11, 404.89 301.20, 397.47 330.80 L 388.62 366.13 C 386.80 373.37, 389.10 378.92, 395.50 382.76 L 426.75 401.48 C 452.92 417.16, 452.92 432.84, 426.75 448.52 L 395.50 467.24 C 389.10 471.08, 386.80 476.63, 388.62 483.87 L 397.47 519.20 C 404.89 548.80, 393.80 559.89, 364.20 552.47 L 328.87 543.62 C 321.63 541.80, 316.08 544.10, 312.24 550.50 L 293.52 581.75 C 277.84 607.92, 262.16 607.92, 246.48 581.75 L 227.76 550.50 C 223.92 544.10, 218.37 541.80, 211.13 543.62 L 175.80 552.47 C 146.20 559.89, 135.11 548.80, 142.53 519.20 L 151.38 483.87 C 153.20 476.63, 150.90 471.08, 144.50 467.24 L 113.25 448.52 C 87.08 432.84, 87.08 417.16, 113.25 401.48 L 144.50 382.76 C 150.90 378.92, 153.20 373.37, 151.38 366.13 L 142.53 330.80 C 135.11 301.20, 146.20 290.11, 175.80 297.53 L 211.13 306.38 C 218.37 308.20, 223.92 305.90, 227.76 299.50 L 246.48 268.25 Z" fill="#E2BEFF" filter="url(#card_shadow)"/>
+<text x="270.0" y="436.0" fill="#160C24" font-family="Anton, sans-serif" font-weight="700" font-size="122.0" text-anchor="middle">21</text>
+<text x="270.0" y="482.0" fill="#160C24" font-family="Montserrat, sans-serif" font-weight="900" font-size="17.0" text-anchor="middle" letter-spacing="1.40">LANGUAGES</text>
+<rect x="500.0" y="280.0" width="161.5" height="50.0" fill="#54E3FF" rx="25.0"/>
+<text x="580.7" y="310.6" fill="#160C24" font-family="Montserrat, sans-serif" font-weight="900" font-size="16.0" text-anchor="middle" letter-spacing="0.60">PYTHON  29%</text>
+<rect x="672.4" y="280.0" width="118.8" height="50.0" fill="#FF4D9E" rx="25.0"/>
+<text x="731.8" y="310.6" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-weight="900" font-size="16.0" text-anchor="middle" letter-spacing="0.60">JS  25%</text>
+<rect x="803.2" y="280.0" width="172.2" height="50.0" fill="#FFE066" rx="25.0"/>
+<text x="889.3" y="310.6" fill="#160C24" font-family="Montserrat, sans-serif" font-weight="900" font-size="16.0" text-anchor="middle" letter-spacing="0.60">JUPYTER  22%</text>
+<rect x="500.0" y="346.0" width="118.8" height="50.0" fill="#4EF59E" rx="25.0"/>
+<text x="559.4" y="376.6" fill="#160C24" font-family="Montserrat, sans-serif" font-weight="900" font-size="16.0" text-anchor="middle" letter-spacing="0.60">C  7.3%</text>
+<rect x="630.8" y="346.0" width="129.4" height="50.0" fill="#B6C4FF" rx="25.0"/>
+<text x="695.5" y="376.6" fill="#160C24" font-family="Montserrat, sans-serif" font-weight="900" font-size="16.0" text-anchor="middle" letter-spacing="0.60">TS  7.0%</text>
+<rect x="772.0" y="346.0" width="150.8" height="50.0" fill="#FFB4A9" rx="25.0"/>
+<text x="847.4" y="376.6" fill="#160C24" font-family="Montserrat, sans-serif" font-weight="900" font-size="16.0" text-anchor="middle" letter-spacing="0.60">DART  3.7%</text>
+<rect x="500.0" y="412.0" width="246.9" height="50.0" fill="#2E1C47" rx="25.0"/>
+<text x="623.5" y="442.6" fill="#E2BEFF" font-family="Montserrat, sans-serif" font-weight="900" font-size="16.0" text-anchor="middle" letter-spacing="0.60">KOTLIN · RUST · QML</text>
+<path d="M 72.0 672.0 L 76.0 675.3 L 80.0 677.8 L 84.0 678.9 L 88.0 678.5 L 92.0 676.6 L 96.0 673.7 L 100.0 670.3 L 104.0 667.4 L 108.0 665.5 L 112.0 665.1 L 116.0 666.2 L 120.0 668.7 L 124.0 672.0 L 128.0 675.3 L 132.0 677.8 L 136.0 678.9 L 140.0 678.5 L 144.0 676.6 L 148.0 673.7 L 152.0 670.3 L 156.0 667.4 L 160.0 665.5 L 164.0 665.1 L 168.0 666.2 L 172.0 668.7 L 176.0 672.0 L 180.0 675.3 L 184.0 677.8 L 188.0 678.9 L 192.0 678.5 L 196.0 676.6 L 200.0 673.7 L 204.0 670.3 L 208.0 667.4 L 212.0 665.5 L 216.0 665.1 L 220.0 666.2 L 224.0 668.7 L 228.0 672.0 L 232.0 675.3 L 236.0 677.8 L 240.0 678.9 L 244.0 678.5 L 248.0 676.6 L 252.0 673.7 L 256.0 670.3 L 260.0 667.4 L 264.0 665.5 L 268.0 665.1 L 272.0 666.2 L 276.0 668.7 L 280.0 672.0 L 284.0 675.3 L 288.0 677.8 L 292.0 678.9 L 296.0 678.5 L 300.0 676.6 L 304.0 673.7 L 308.0 670.3 L 312.0 667.4 L 316.0 665.5 L 320.0 665.1 L 324.0 666.2 L 328.0 668.7 L 332.0 672.0 L 336.0 675.3 L 340.0 677.8 L 344.0 678.9 L 348.0 678.5 L 352.0 676.6 L 356.0 673.7 L 360.0 670.3 L 364.0 667.4 L 368.0 665.5 L 372.0 665.1 L 376.0 666.2 L 380.0 668.7 L 384.0 672.0 L 388.0 675.3 L 392.0 677.8 L 396.0 678.9 L 400.0 678.5 L 404.0 676.6 L 408.0 673.7 L 412.0 670.3 L 416.0 667.4 L 420.0 665.5 L 424.0 665.1 L 428.0 666.2 L 432.0 668.7 L 436.0 672.0 L 440.0 675.3 L 444.0 677.8 L 448.0 678.9 L 452.0 678.5 L 456.0 676.6 L 460.0 673.7 L 464.0 670.3 L 468.0 667.4 L 472.0 665.5 L 476.0 665.1 L 480.0 666.2 L 484.0 668.7 L 488.0 672.0 L 492.0 675.3 L 496.0 677.8 L 500.0 678.9 L 504.0 678.5 L 508.0 676.6 L 512.0 673.7 L 516.0 670.3 L 520.0 667.4 L 524.0 665.5 L 528.0 665.1 L 532.0 666.2 L 536.0 668.7 L 540.0 672.0 L 544.0 675.3 L 548.0 677.8 L 552.0 678.9 L 556.0 678.5 L 560.0 676.6 L 564.0 673.7 L 568.0 670.3 L 572.0 667.4 L 576.0 665.5 L 580.0 665.1 L 584.0 666.2 L 588.0 668.7 L 592.0 672.0 L 596.0 675.3 L 600.0 677.8 L 604.0 678.9 L 608.0 678.5 L 612.0 676.6 L 616.0 673.7 L 620.0 670.3 L 624.0 667.4 L 628.0 665.5 L 632.0 665.1 L 636.0 666.2 L 640.0 668.7 L 644.0 672.0 L 648.0 675.3 L 652.0 677.8 L 656.0 678.9 L 660.0 678.5 L 664.0 676.6 L 668.0 673.7 L 672.0 670.3 L 676.0 667.4 L 680.0 665.5 L 684.0 665.1 L 688.0 666.2 L 692.0 668.7 L 696.0 672.0 L 700.0 675.3 L 704.0 677.8 L 708.0 678.9 L 712.0 678.5 L 716.0 676.6 L 720.0 673.7 L 724.0 670.3 L 728.0 667.4 L 732.0 665.5 L 736.0 665.1 L 740.0 666.2 L 744.0 668.7 L 748.0 672.0 L 752.0 675.3 L 756.0 677.8 L 760.0 678.9 L 764.0 678.5 L 768.0 676.6 L 772.0 673.7 L 776.0 670.3 L 780.0 667.4 L 784.0 665.5 L 788.0 665.1 L 792.0 666.2 L 796.0 668.7 L 800.0 672.0 L 804.0 675.3 L 808.0 677.8 L 812.0 678.9 L 816.0 678.5 L 820.0 676.6 L 824.0 673.7 L 828.0 670.3 L 832.0 667.4 L 836.0 665.5 L 840.0 665.1 L 844.0 666.2 L 848.0 668.7 L 852.0 672.0 L 856.0 675.3 L 860.0 677.8 L 864.0 678.9 L 868.0 678.5 L 872.0 676.6 L 876.0 673.7 L 880.0 670.3 L 884.0 667.4 L 888.0 665.5 L 892.0 665.1 L 896.0 666.2 L 900.0 668.7 L 904.0 672.0 L 908.0 675.3 L 912.0 677.8 L 916.0 678.9 L 920.0 678.5 L 924.0 676.6 L 928.0 673.7 L 932.0 670.3 L 936.0 667.4 L 940.0 665.5 L 944.0 665.1 L 948.0 666.2 L 952.0 668.7 L 956.0 672.0 L 960.0 675.3 L 964.0 677.8 L 968.0 678.9 L 972.0 678.5 L 976.0 676.6 L 980.0 673.7 L 984.0 670.3 L 988.0 667.4 L 992.0 665.5 L 996.0 665.1 L 1000.0 666.2 L 1004.0 668.7 L 1008.0 672.0" fill="none" stroke="#E2BEFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.320"/>
+<path d="M 120.62 1152.88 C 95.21 1138.54, 82.50 1100.21, 82.50 1037.88 L 82.50 1012.38 C 82.50 950.04, 89.56 900.17, 103.67 862.77 L 109.45 847.48 C 123.57 810.08, 151.80 786.70, 194.15 777.35 L 211.48 773.52 C 253.82 764.17, 296.18 764.17, 338.52 773.52 L 355.85 777.35 C 398.20 786.70, 426.43 810.08, 440.55 847.48 L 446.32 862.77 C 460.44 900.17, 467.50 950.04, 467.50 1012.38 L 467.50 1037.88 C 467.50 1100.21, 454.80 1138.54, 429.38 1152.88 L 418.99 1158.74 C 393.58 1173.08, 371.56 1169.96, 352.92 1149.39 L 345.30 1140.98 C 326.67 1120.41, 311.14 1120.41, 298.72 1140.98 L 293.63 1149.39 C 281.21 1169.96, 268.79 1169.96, 256.37 1149.39 L 251.28 1140.98 C 238.86 1120.41, 223.33 1120.41, 204.70 1140.98 L 197.08 1149.39 C 178.44 1169.96, 156.42 1173.08, 131.01 1158.74 L 120.62 1152.88 Z" fill="#FF4D9E" filter="url(#card_shadow)"/>
+<text x="275.0" y="850.0" fill="#160C24" font-family="&#x27;Source Code Pro&#x27;, monospace" font-weight="700" font-size="16.0" text-anchor="middle" letter-spacing="1.20">22:00 – 04:59 IST</text>
+<text x="275.0" y="996.0" fill="#FFFFFF" font-family="Anton, sans-serif" font-weight="700" font-size="126.0" text-anchor="middle">223</text>
+<text x="275.0" y="1054.0" fill="#160C24" font-family="Montserrat, sans-serif" font-weight="900" font-size="22.0" text-anchor="middle">NIGHT COMMITS</text>
+<path d="M 572.0 732.0 L 956.0 732.0 Q 1008.0 732.0 1008.0 784.0 L 1008.0 1006.0 Q 1008.0 1058.0 956.0 1058.0 L 572.0 1058.0 Q 520.0 1058.0 520.0 1006.0 L 520.0 784.0 Q 520.0 732.0 572.0 732.0 Z" fill="#231438"/>
+<path d="M 764.0 850.0 L 764.0 774.8" fill="none" stroke="#FF4D9E" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 775.4 851.5 L 793.3 784.7" fill="none" stroke="#FF4D9E" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 786.0 855.9 L 798.3 834.6" fill="none" stroke="#FF4D9E" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 795.1 862.9 L 811.4 846.6" fill="none" stroke="#FF4D9E" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 802.1 872.0 L 811.4 866.6" fill="none" stroke="#FF4D9E" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 806.5 882.6 L 816.5 879.9" fill="none" stroke="#54E3FF" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 808.0 894.0 L 818.8 894.0" fill="none" stroke="#54E3FF" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 806.5 905.4 L 822.8 909.8" fill="none" stroke="#54E3FF" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 802.1 916.0 L 826.0 929.8" fill="none" stroke="#54E3FF" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 795.1 925.1 L 807.1 937.1" fill="none" stroke="#54E3FF" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 786.0 932.1 L 811.3 976.0" fill="none" stroke="#54E3FF" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 775.4 936.5 L 791.3 995.8" fill="none" stroke="#54E3FF" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 764.0 938.0 L 764.0 1001.0" fill="none" stroke="#54E3FF" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 752.6 936.5 L 742.3 975.1" fill="none" stroke="#54E3FF" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 742.0 932.1 L 711.3 985.3" fill="none" stroke="#54E3FF" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 732.9 925.1 L 689.5 968.5" fill="none" stroke="#54E3FF" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 725.9 916.0 L 651.4 959.0" fill="none" stroke="#FFE066" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 721.5 905.4 L 665.1 920.5" fill="none" stroke="#54E3FF" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 720.0 894.0 L 680.1 894.0" fill="none" stroke="#54E3FF" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 721.5 882.6 L 641.4 861.1" fill="none" stroke="#54E3FF" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 725.9 872.0 L 662.1 835.1" fill="none" stroke="#54E3FF" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 732.9 862.9 L 687.3 817.3" fill="none" stroke="#54E3FF" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 742.0 855.9 L 708.2 797.4" fill="none" stroke="#FF4D9E" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 752.6 851.5 L 733.9 781.8" fill="none" stroke="#FF4D9E" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="764.0" y="904.0" fill="#FFFFFF" font-family="Anton, sans-serif" font-weight="700" font-size="26.0" text-anchor="middle">IST</text>
+<text x="764.0" y="1032.0" fill="#54E3FF" font-family="&#x27;Source Code Pro&#x27;, monospace" font-weight="700" font-size="14.0" text-anchor="middle">PEAK SPRINT: 16:00 &amp; 19:00</text>
+<rect x="520.0" y="1088.0" width="488.0" height="114.0" fill="#4EF59E" rx="57.0"/>
+<text x="568.0" y="1156.0" fill="#160C24" font-family="Anton, sans-serif" font-weight="700" font-size="64.0" text-anchor="start">175</text>
+<text x="692.0" y="1142.0" fill="#160C24" font-family="Montserrat, sans-serif" font-weight="900" font-size="24.0" text-anchor="start">SUNDAY COMMITS</text>
+<text x="692.0" y="1170.0" fill="#160C24" font-family="&#x27;Source Code Pro&#x27;, monospace" font-weight="700" font-size="14.0" text-anchor="start">TOP SHIPPING DAY</text>
+<text x="72.0" y="1292.0" fill="#E2BEFF" font-family="Montserrat, sans-serif" font-weight="800" font-size="16.0" text-anchor="start">Rythamo · Vishnu</text>
+<rect width="1080" height="1350" filter="url(#grain_fx)" opacity="0.85"/>
+</g>
+</svg>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ry — Formalized Brand Marks (03 & 04)</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #090b15; display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1024" height="1024"></canvas>
+<script src="./lib/m3.js"></script>
+<script src="./lib/grain-shaders.js"></script>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const bgCanvas = document.createElement('canvas');
+bgCanvas.width = bgCanvas.height = 1024;
+const bgCtx = bgCanvas.getContext('2d');
+const plate = document.createElement('canvas');
+plate.width = plate.height = 1024;
+const pctx = plate.getContext('2d');
+const glyphCanvas = document.createElement('canvas');
+glyphCanvas.width = glyphCanvas.height = 1024;
+const gctx = glyphCanvas.getContext('2d');
+
+let darkGrainTile = null;
+function getDarkGrainTile() {
+  if (darkGrainTile) return darkGrainTile;
+  const S = 180;
+  darkGrainTile = document.createElement('canvas');
+  darkGrainTile.width = darkGrainTile.height = S;
+  const tctx = darkGrainTile.getContext('2d');
+  const img = tctx.createImageData(S, S);
+  let seed = 0x5c4d3b2a;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let i = 0; i < img.data.length; i += 4) {
+    const r = rnd();
+    if (r > 0.84) { img.data[i] = 92; img.data[i + 1] = 88; img.data[i + 2] = 102; }
+    else if (r < 0.24) { img.data[i] = 32; img.data[i + 1] = 30; img.data[i + 2] = 40; }
+    else { img.data[i] = 9; img.data[i + 1] = 11; img.data[i + 2] = 21; }
+    img.data[i + 3] = 255;
+  }
+  tctx.putImageData(img, 0, 0);
+  return darkGrainTile;
+}
+
+function paintFlowerShell(W, H) {
+  const { flower } = globalThis.M3;
+  globalThis.GrainShaders.renderField(bgCtx, W, H, 5, { seed: 11.4, time: 0.45, grainFps: 0 });
+  ctx.drawImage(bgCanvas, 0, 0);
+
+  pctx.clearRect(0, 0, W, H);
+  pctx.fillStyle = '#090B15';
+  pctx.fillRect(0, 0, W, H);
+  pctx.save();
+  pctx.globalCompositeOperation = 'destination-out';
+  flower(pctx, W / 2, H / 2, 376, 8, 22.5);
+  pctx.fillStyle = '#fff';
+  pctx.fill();
+  pctx.restore();
+  ctx.drawImage(plate, 0, 0);
+
+  ctx.save();
+  flower(ctx, W / 2, H / 2, 376, 8, 22.5);
+  ctx.strokeStyle = '#FFE08A';
+  ctx.lineWidth = 4.2;
+  ctx.stroke();
+  ctx.restore();
+}
+
+window.RENDER_FORMAL = function (paths, drawScale = 1.08) {
+  ctx.clearRect(0, 0, 1024, 1024);
+  paintFlowerShell(1024, 1024);
+
+  gctx.clearRect(0, 0, 1024, 1024);
+  gctx.save();
+  gctx.translate(512, 514);
+  gctx.scale(drawScale, drawScale);
+  gctx.translate(-220, -220);
+  gctx.fillStyle = '#FFFFFF';
+  for (const d of paths) {
+    gctx.fill(new Path2D(d), 'nonzero');
+  }
+  gctx.restore();
+
+  gctx.save();
+  gctx.globalCompositeOperation = 'source-atop';
+  const pat = gctx.createPattern(getDarkGrainTile(), 'repeat');
+  if (pat.setTransform && typeof DOMMatrix !== 'undefined') {
+    pat.setTransform(new DOMMatrix().scale(0.84));
+  }
+  gctx.fillStyle = pat;
+  gctx.fillRect(0, 0, 1024, 1024);
+  gctx.restore();
+
+  ctx.drawImage(glyphCanvas, 0, 0);
+  return canvas.toDataURL('image/png').split(',')[1];
+};
+</script>
+</body>
+</html>

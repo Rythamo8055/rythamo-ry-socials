@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rythamo — 4K Master Banners v3 (B2/B4 Refinements + Floating Icons)</title>
+<style>
+  @font-face {
+    font-family: 'AntonLocal';
+    src: url('../assets/Anton-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'ArchivoVar';
+    src: url('../assets/Archivo-Variable.ttf') format('truetype-variations');
+    font-weight: 100 900;
+    font-display: block;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #090b15; display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<canvas id="c" width="3840" height="2160"></canvas>
+<script src="./lib/m3.js"></script>
+<script src="./lib/grain-shaders.js"></script>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const bgCanvas = document.createElement('canvas');
+const bgCtx = bgCanvas.getContext('2d');
+const plate = document.createElement('canvas');
+const pctx = plate.getContext('2d');
+const glyphCanvas = document.createElement('canvas');
+const gctx = glyphCanvas.getContext('2d');
+const auxCanvas = document.createElement('canvas');
+const actx = auxCanvas.getContext('2d');
+
+let darkGrainTile = null;
+function getDarkGrainTile() {
+  if (darkGrainTile) return darkGrainTile;
+  const S = 240;
+  darkGrainTile = document.createElement('canvas');
+  darkGrainTile.width = darkGrainTile.height = S;
+  const tctx = darkGrainTile.getContext('2d');
+  const img = tctx.createImageData(S, S);
+  let seed = 0x5c4d3b2a;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let i = 0; i < img.data.length; i += 4) {
+    const r = rnd();
+    if (r > 0.84) { img.data[i] = 94; img.data[i + 1] = 90; img.data[i + 2] = 104; }
+    else if (r < 0.24) { img.data[i] = 32; img.data[i + 1] = 30; img.data[i + 2] = 40; }
+    else { img.data[i] = 9; img.data[i + 1] = 11; img.data[i + 2] = 21; }
+    img.data[i + 3] = 255;
+  }
+  tctx.putImageData(img, 0, 0);
+  return darkGrainTile;
+}
+
+let plateMicroNoise = null;
+function getPlateNoiseTile() {
+  if (plateMicroNoise) return plateMicroNoise;
+  const S = 180;
+  plateMicroNoise = document.createElement('canvas');
+  plateMicroNoise.width = plateMicroNoise.height = S;
+  const tctx = plateMicroNoise.getContext('2d');
+  const img = tctx.createImageData(S, S);
+  let seed = 0x31415927;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = Math.floor((rnd() - 0.5) * 20);
+    img.data[i] = Math.max(0, 12 + v);
+    img.data[i + 1] = Math.max(0, 14 + v);
+    img.data[i + 2] = Math.max(0, 26 + v);
+    img.data[i + 3] = 46;
+  }
+  tctx.putImageData(img, 0, 0);
+  return plateMicroNoise;
+}
+
+function setSize(W, H) {
+  canvas.width = bgCanvas.width = plate.width = glyphCanvas.width = auxCanvas.width = W;
+  canvas.height = bgCanvas.height = plate.height = glyphCanvas.height = auxCanvas.height = H;
+}
+
+function renderShaderField(targetCtx, W, H, modeIndex, seed = 11.4, time = 0.58) {
+  const { renderField } = globalThis.GrainShaders;
+  const refW = Math.min(W, 2048);
+  const refH = Math.round(H * (refW / W));
+  renderField(bgCtx, refW, refH, modeIndex, { seed, time, grainFps: 0 });
+  targetCtx.save();
+  targetCtx.imageSmoothingEnabled = true;
+  targetCtx.imageSmoothingQuality = 'high';
+  targetCtx.drawImage(bgCanvas, 0, 0, refW, refH, 0, 0, W, H);
+  targetCtx.restore();
+}
+
+function drawVectorRy(targetCtx, paths, cx, cy, scale, fillMode = 'dark_grain', rimCol = null) {
+  const W = targetCtx.canvas.width;
+  const H = targetCtx.canvas.height;
+  gctx.clearRect(0, 0, W, H);
+  gctx.save();
+  gctx.translate(cx, cy);
+  gctx.scale(scale, scale);
+  gctx.translate(-220, -220);
+  gctx.fillStyle = '#FFFFFF';
+  for (const d of paths) gctx.fill(new Path2D(d), 'nonzero');
+  gctx.restore();
+
+  gctx.save();
+  gctx.globalCompositeOperation = 'source-atop';
+  if (fillMode === 'thermal_local') {
+    const bw = Math.round(480 * scale);
+    const bh = Math.round(480 * scale);
+    globalThis.GrainShaders.renderField(actx, bw, bh, 5, { seed: 11.4, time: 0.45, grainFps: 0 });
+    gctx.drawImage(auxCanvas, 0, 0, bw, bh, cx - bw / 2, cy - bh / 2, bw, bh);
+  } else {
+    const pat = gctx.createPattern(getDarkGrainTile(), 'repeat');
+    if (pat.setTransform && typeof DOMMatrix !== 'undefined') {
+      pat.setTransform(new DOMMatrix().scale(Math.max(0.5, scale * 0.72)));
+    }
+    gctx.fillStyle = pat;
+    gctx.fillRect(0, 0, W, H);
+  }
+  gctx.restore();
+
+  if (rimCol) {
+    targetCtx.save();
+    targetCtx.translate(cx, cy);
+    targetCtx.scale(scale, scale);
+    targetCtx.translate(-220, -220);
+    targetCtx.strokeStyle = rimCol;
+    targetCtx.lineWidth = 4.6 / scale;
+    targetCtx.lineCap = 'round';
+    targetCtx.lineJoin = 'round';
+    for (const d of paths) targetCtx.stroke(new Path2D(d));
+    targetCtx.restore();
+  }
+  targetCtx.drawImage(glyphCanvas, 0, 0);
+}
+
+function drawExtrudedText4K(targetCtx, str, x, y, opts = {}) {
+  const {
+    fontStr = '900 206px ArchivoVar, sans-serif',
+    steps = 115,
+    totalDx = 46,
+    totalDy = 54,
+    rot = -0.022,
+    tracking = '-3px',
+    faceStops = ['#FFFDF7', '#FFF4DE', '#FFE0AA'],
+    rimCol = 'rgba(255, 224, 138, 0.78)',
+    palette = 'thermal',
+  } = opts;
+
+  targetCtx.save();
+  targetCtx.translate(x, y);
+  targetCtx.rotate(rot);
+  targetCtx.font = fontStr;
+  targetCtx.textAlign = 'left';
+  targetCtx.textBaseline = 'middle';
+  if ('letterSpacing' in targetCtx) targetCtx.letterSpacing = tracking;
+
+  targetCtx.save();
+  targetCtx.shadowColor = 'rgba(0, 0, 0, 0.80)';
+  targetCtx.shadowBlur = 46;
+  targetCtx.shadowOffsetX = totalDx + 12;
+  targetCtx.shadowOffsetY = totalDy + 18;
+  targetCtx.fillStyle = '#060811';
+  targetCtx.fillText(str, 0, 0);
+  targetCtx.restore();
+
+  for (let i = steps; i >= 1; i--) {
+    const f = i / steps;
+    if (palette === 'violet_amber') {
+      const hue = 266 + (1 - f) * 124;
+      const hN = hue >= 360 ? hue - 360 : hue;
+      const sat = 76 + (1 - f) * 18;
+      const lit = 14 + Math.pow(1 - f, 1.15) * 46;
+      targetCtx.fillStyle = `hsl(${hN.toFixed(1)}, ${sat.toFixed(1)}%, ${lit.toFixed(1)}%)`;
+    } else {
+      const hue = 278 + (1 - f) * 116;
+      const hN = hue >= 360 ? hue - 360 : hue;
+      const sat = 70 + (1 - f) * 24;
+      const lit = 13 + Math.pow(1 - f, 1.15) * 45;
+      targetCtx.fillStyle = `hsl(${hN.toFixed(1)}, ${sat.toFixed(1)}%, ${lit.toFixed(1)}%)`;
+    }
+    targetCtx.fillText(str, f * totalDx, f * totalDy);
+  }
+
+  const fGrad = targetCtx.createLinearGradient(0, -100, 0, 100);
+  fGrad.addColorStop(0.0, faceStops[0]);
+  fGrad.addColorStop(0.55, faceStops[1]);
+  fGrad.addColorStop(1.0, faceStops[2]);
+  targetCtx.fillStyle = fGrad;
+  targetCtx.fillText(str, 0, 0);
+
+  targetCtx.strokeStyle = rimCol;
+  targetCtx.lineWidth = 2.8;
+  targetCtx.strokeText(str, 0, 0);
+  targetCtx.restore();
+}
+
+// Crisp geometric tilted highlighter marker tag (replaces generic button pill!)
+function drawHandleHighlightTag(targetCtx, x, y, label, opts = {}) {
+  const {
+    rot = -0.022,
+    padX = 28,
+    padY = 14,
+    fill = '#FFE14D',
+    textCol = '#090B15',
+    fontStr = '900 32px ArchivoVar, sans-serif',
+    withGitHub = true,
+    subTag = 'AI SYSTEMS   ·   CODE   ·   MOTION',
+    subCol = '#FFE08A',
+  } = opts;
+
+  targetCtx.save();
+  targetCtx.translate(x, y);
+  targetCtx.rotate(rot);
+
+  targetCtx.font = fontStr;
+  targetCtx.textBaseline = 'middle';
+  targetCtx.textAlign = 'left';
+  if ('letterSpacing' in targetCtx) targetCtx.letterSpacing = '0.5px';
+  const tw = targetCtx.measureText(label).width;
+  const ghW = withGitHub ? 38 : 0;
+  const boxW = tw + ghW + padX * 2;
+  const boxH = 56 + padY * 0.6;
+
+  // Hard offset ink drop block + subtle chamfered marker rectangle
+  targetCtx.save();
+  targetCtx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+  targetCtx.shadowBlur = 22;
+  targetCtx.shadowOffsetY = 8;
+  targetCtx.fillStyle = fill;
+  targetCtx.beginPath();
+  targetCtx.roundRect(0, -boxH / 2, boxW, boxH, 10);
+  targetCtx.fill();
+  targetCtx.restore();
+
+  // Optional crisp dark monochrome GitHub octocat icon inside highlight bar!
+  if (withGitHub) {
+    targetCtx.save();
+    targetCtx.translate(padX + 14, 0);
+    targetCtx.scale(1.12, 1.12);
+    targetCtx.fillStyle = textCol;
+    const gh = new Path2D('M0-13c-7.2 0-13 5.8-13 13 0 5.7 3.7 10.6 8.9 12.3.65.12.89-.28.89-.63 0-.31-.01-1.33-.02-2.41-3.62.79-4.38-1.54-4.38-1.54-.59-1.5-1.45-1.9-1.45-1.9-1.18-.81.09-.79.09-.79 1.31.09 2 1.34 2 1.34 1.16 1.99 3.05 1.42 3.79 1.08.12-.84.45-1.42.83-1.74-2.89-.33-5.93-1.45-5.93-6.43 0-1.42.51-2.58 1.34-3.49-.13-.33-.58-1.65.13-3.45 0 0 1.09-.35 3.58 1.33A12.4 12.4 0 0 1 0-6.7c1.11.01 2.22.15 3.26.44 2.49-1.68 3.58-1.33 3.58-1.33.71 1.8.26 3.12.13 3.45.84.91 1.34 2.07 1.34 3.49 0 5-3.05 6.1-5.95 6.42.47.4.88 1.2.88 2.41 0 1.74-.02 3.15-.02 3.57 0 .35.24.76.9.63A13 13 0 0 0 13 0c0-7.2-5.8-13-13-13z');
+    targetCtx.fill(gh);
+    targetCtx.restore();
+  }
+
+  targetCtx.fillStyle = textCol;
+  targetCtx.fillText(label, padX + ghW, 2);
+
+  // Tracked uppercase subtitle aligned cleanly right beside or below marker tag
+  targetCtx.rotate(-rot); // level out subtitle cleanly beside tag
+  targetCtx.font = '700 24px ArchivoVar, sans-serif';
+  if ('letterSpacing' in targetCtx) targetCtx.letterSpacing = '4px';
+  targetCtx.fillStyle = subCol;
+  targetCtx.fillText(subTag, boxW + 46, 2);
+  targetCtx.restore();
+}
+
+// Handcrafted crisp vector floating tech icons (inspired by user's reference image!)
+function drawTechIcon(targetCtx, kind, cx, cy, scale, rotDeg, color, lineW = 8.0) {
+  targetCtx.save();
+  targetCtx.translate(cx, cy);
+  targetCtx.rotate((rotDeg * Math.PI) / 180);
+  targetCtx.scale(scale, scale);
+
+  // Subtle dark ambient halo behind colored neon strokes for punchy legibility over stipple/thermal backgrounds
+  targetCtx.shadowColor = color;
+  targetCtx.shadowBlur = 18;
+  targetCtx.strokeStyle = color;
+  targetCtx.lineWidth = lineW;
+  targetCtx.lineCap = 'round';
+  targetCtx.lineJoin = 'round';
+
+  if (kind === 'terminal') {
+    // Rounded window frame + chevron > + prompt _
+    targetCtx.beginPath();
+    targetCtx.roundRect(-42, -34, 84, 68, 12);
+    targetCtx.stroke();
+    targetCtx.beginPath();
+    targetCtx.moveTo(-22, -12);
+    targetCtx.lineTo(-4, 2);
+    targetCtx.lineTo(-22, 16);
+    targetCtx.moveTo(6, 16);
+    targetCtx.lineTo(24, 16);
+    targetCtx.stroke();
+  } else if (kind === 'nodes') {
+    // Precision 3-node AI network triangle: edges trimmed cleanly to circle perimeter so lines never poke inside circles!
+    const pts = [[0, -34], [-32, 24], [32, 24]];
+    const r = 11;
+    for (let i = 0; i < 3; i++) {
+      const [x0, y0] = pts[i];
+      const [x1, y1] = pts[(i + 1) % 3];
+      const dx = x1 - x0, dy = y1 - y0;
+      const d = Math.hypot(dx, dy);
+      const ux = dx / d, uy = dy / d;
+      targetCtx.beginPath();
+      targetCtx.moveTo(x0 + ux * r, y0 + uy * r);
+      targetCtx.lineTo(x1 - ux * r, y1 - uy * r);
+      targetCtx.stroke();
+    }
+    for (const [vx, vy] of pts) {
+      targetCtx.beginPath();
+      targetCtx.arc(vx, vy, r, 0, Math.PI * 2);
+      targetCtx.stroke();
+    }
+  } else if (kind === 'cursor') {
+    // Symmetric sharp pointer arrow
+    targetCtx.beginPath();
+    targetCtx.moveTo(-22, -38);
+    targetCtx.lineTo(-22, 34);
+    targetCtx.lineTo(-4, 16);
+    targetCtx.lineTo(14, 42);
+    targetCtx.lineTo(24, 34);
+    targetCtx.lineTo(6, 8);
+    targetCtx.lineTo(30, 8);
+    targetCtx.closePath();
+    targetCtx.stroke();
+  } else if (kind === 'sparkle') {
+    // Clean symmetric 4-point AI star
+    const R = 42, Q = 10;
+    targetCtx.beginPath();
+    targetCtx.moveTo(0, -R);
+    targetCtx.quadraticCurveTo(Q, -Q, R, 0);
+    targetCtx.quadraticCurveTo(Q, Q, 0, R);
+    targetCtx.quadraticCurveTo(-Q, Q, -R, 0);
+    targetCtx.quadraticCurveTo(-Q, -Q, 0, -R);
+    targetCtx.closePath();
+    targetCtx.stroke();
+  } else if (kind === 'bolt') {
+    // Geometric lightning flash
+    targetCtx.beginPath();
+    targetCtx.moveTo(8, -42);
+    targetCtx.lineTo(-24, 4);
+    targetCtx.lineTo(-2, 4);
+    targetCtx.lineTo(-10, 42);
+    targetCtx.lineTo(24, -4);
+    targetCtx.lineTo(2, -4);
+    targetCtx.closePath();
+    targetCtx.stroke();
+  } else if (kind === 'rocket') {
+    // Sleek minimal rocket silhouette with porthole
+    targetCtx.beginPath();
+    targetCtx.moveTo(0, -44);
+    targetCtx.bezierCurveTo(22, -24, 24, 8, 14, 28);
+    targetCtx.lineTo(-14, 28);
+    targetCtx.bezierCurveTo(-24, 8, -22, -24, 0, -44);
+    targetCtx.closePath();
+    targetCtx.stroke();
+    // Side fins + flame tip
+    targetCtx.beginPath();
+    targetCtx.moveTo(-18, 12); targetCtx.lineTo(-32, 32); targetCtx.lineTo(-14, 28);
+    targetCtx.moveTo(18, 12); targetCtx.lineTo(32, 32); targetCtx.lineTo(14, 28);
+    targetCtx.stroke();
+    targetCtx.beginPath();
+    targetCtx.arc(0, -8, 8, 0, Math.PI * 2);
+    targetCtx.stroke();
+  } else if (kind === 'code') {
+    // Crisp </> brackets
+    targetCtx.beginPath();
+    targetCtx.moveTo(-22, -20); targetCtx.lineTo(-42, 0); targetCtx.lineTo(-22, 20);
+    targetCtx.moveTo(22, -20); targetCtx.lineTo(42, 0); targetCtx.lineTo(22, 20);
+    targetCtx.moveTo(8, -26); targetCtx.lineTo(-8, 26);
+    targetCtx.stroke();
+  }
+  targetCtx.restore();
+}
+
+// Place floating mini icons neatly along Desktop ultrawide & card borders with zero text overlap!
+function scatterFloatingIcons(targetCtx, preset = 'desktop_wings') {
+  if (preset === 'arch_outer') {
+    // Left desktop wing positioned cleanly clear of bottom-left circular YouTube avatar zone (x:350..750, y:1200..1396)
+    drawTechIcon(targetCtx, 'terminal', 260, 865, 1.04, -15, '#5CC8FF', 7.5);
+    drawTechIcon(targetCtx, 'code',     585, 830, 0.88, 14, '#FFE08A', 7.2);
+    drawTechIcon(targetCtx, 'nodes',    450, 1028, 1.00, 10, '#4EE38A', 7.5);
+    drawTechIcon(targetCtx, 'cursor',   175, 1215, 0.92, -18, '#FF7EC6', 7.5);
+
+    drawTechIcon(targetCtx, 'sparkle',  3260, 835, 1.05, 14, '#B99AFF', 7.5);
+    drawTechIcon(targetCtx, 'bolt',     3535, 1075, 1.10, -12, '#FFC44D', 7.5);
+    drawTechIcon(targetCtx, 'rocket',   3300, 1295, 1.00, 18, '#FF8C52', 7.5);
+  } else if (preset === 'studio_wrap') {
+    // Full-stage dark obsidian placement matching user's reference (framing center safe area + top/bottom edge peeks!)
+    drawTechIcon(targetCtx, 'terminal', 1020, 775, 1.05, -16, '#5CC8FF', 7.5); // subtle top edge peek!
+    drawTechIcon(targetCtx, 'nodes',    410, 1065, 1.25, -8, '#4EE38A', 7.5);
+    drawTechIcon(targetCtx, 'cursor',   680, 1345, 1.02, -14, '#FF7EC6', 7.5); // bottom peek left
+    drawTechIcon(targetCtx, 'code',     280, 835, 0.96, 16, '#FFE08A', 7.2);
+
+    drawTechIcon(targetCtx, 'sparkle',  3180, 775, 1.08, 10, '#B99AFF', 7.5); // top edge peek right
+    drawTechIcon(targetCtx, 'bolt',     3510, 1065, 1.24, -10, '#FFC44D', 7.5);
+    drawTechIcon(targetCtx, 'rocket',   3150, 1355, 1.04, 22, '#FF8C52', 7.5); // bottom peek right
+  }
+}
+
+async function ensureFonts() {
+  await document.fonts.load('400 240px AntonLocal');
+  await document.fonts.load('900 240px ArchivoVar');
+  await document.fonts.load('700 40px ArchivoVar');
+  await document.fonts.ready;
+}
+
+window.RENDER_V3_BANNER = async function (concept, paths) {
+  await ensureFonts();
+  const W = 3840, H = 2160;
+  setSize(W, H);
+  const { slanted, squircle, flower, pill, text } = globalThis.M3;
+
+  const sx = 760, sy = 762, sw = 2320, sh = 634;
+  const midY = 1079;
+
+  // =========================================================================
+  // C1: B2 ARCH TUNNEL + ZERO WIGGLY LINES + MARKER HANDLE TAG + FLOATING TECH ICONS
+  // =========================================================================
+  if (concept === 'C1_arch_tunnel_icons') {
+    renderShaderField(ctx, W, H, 4, 9.2, 0.42); // Crisp Mode 4 Mezzotint Stipple Field
+
+    const vFade = ctx.createLinearGradient(0, 0, 0, H);
+    vFade.addColorStop(0.0, 'rgba(10, 6, 24, 0.65)');
+    vFade.addColorStop(0.32, 'rgba(10, 6, 24, 0.08)');
+    vFade.addColorStop(0.68, 'rgba(10, 6, 24, 0.08)');
+    vFade.addColorStop(1.0, 'rgba(10, 6, 24, 0.65)');
+    ctx.fillStyle = vFade;
+    ctx.fillRect(0, 0, W, H);
+
+    const px = 2660, py = midY;
+    for (let k = 8; k >= 1; k--) {
+      const rw = 420 + k * 210;
+      const rh = 420 + k * 155;
+      ctx.save();
+      squircle(ctx, px - rw / 2, py - rh / 2, rw, rh, 120 + k * 28);
+      ctx.strokeStyle = k <= 2
+        ? 'rgba(255, 224, 138, 0.68)'
+        : (k <= 4 ? 'rgba(255, 168, 92, 0.34)' : 'rgba(182, 146, 255, 0.22)');
+      ctx.lineWidth = k <= 2 ? 3.2 : 2.0;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Center-Left obsidian arch slab
+    const cardX = sx + 24, cardY = sy + 30, cardW = 1480, cardH = sh - 60;
+    pctx.clearRect(0, 0, W, H);
+    pctx.save();
+    squircle(pctx, cardX, cardY, cardW, cardH, 76);
+    pctx.fillStyle = 'rgba(10, 11, 22, 0.94)';
+    pctx.fill();
+    pctx.restore();
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+    ctx.shadowBlur = 72;
+    ctx.shadowOffsetY = 26;
+    ctx.drawImage(plate, 0, 0);
+    squircle(ctx, cardX, cardY, cardW, cardH, 76);
+    ctx.strokeStyle = 'rgba(255, 224, 138, 0.48)';
+    ctx.lineWidth = 3.0;
+    ctx.stroke();
+    ctx.restore();
+
+    // Glowing flower centerpiece
+    pctx.clearRect(0, 0, W, H);
+    pctx.save();
+    flower(pctx, px, py, 268, 8, 22.5);
+    pctx.clip();
+    renderShaderField(pctx, W, H, 5, 11.4, 0.45);
+    pctx.restore();
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.68)';
+    ctx.shadowBlur = 54;
+    ctx.shadowOffsetY = 18;
+    ctx.drawImage(plate, 0, 0);
+    flower(ctx, px, py, 268, 8, 22.5);
+    ctx.strokeStyle = '#FFE08A';
+    ctx.lineWidth = 5.5;
+    ctx.stroke();
+    ctx.restore();
+
+    drawVectorRy(ctx, paths, px, py + 2, 0.84, 'dark_grain');
+
+    // Clean Hero Lockup inside dark card: ZERO squiggly wave, ZERO dull pill!
+    drawExtrudedText4K(ctx, 'RYTHAMO', cardX + 94, cardY + 216, {
+      fontStr: '900 212px ArchivoVar, sans-serif',
+      steps: 115,
+      totalDx: 48,
+      totalDy: 56,
+      rot: -0.024,
+      tracking: '-3px',
+      palette: 'violet_amber',
+    });
+
+    // Crisp yellow highlight handle marker tag + GitHub emblem + clean tracked subtitle!
+    drawHandleHighlightTag(ctx, cardX + 102, cardY + 420, '@Rythamo8055', {
+      rot: -0.022,
+      fill: '#FFE23B',
+      textCol: '#090B15',
+      subTag: 'AI SYSTEMS  ·  CODE  ·  MOTION',
+      subCol: '#FFE08A',
+    });
+
+    // Small crisp geometric tech icons floating across desktop wings around the arch & card!
+    scatterFloatingIcons(ctx, 'arch_outer');
+    return canvas.toDataURL('image/png').split(',')[1];
+  }
+
+  // =========================================================================
+  // C2: B4 BENTO M3 MODULAR + SMALL ICON WINGS + YELLOW HANDLE MARKER (ZERO WIGGLES!)
+  // =========================================================================
+  if (concept === 'C2_bento_icons') {
+    renderShaderField(ctx, W, H, 5, 11.4, 0.58);
+
+    const vig = ctx.createLinearGradient(0, 0, 0, H);
+    vig.addColorStop(0.0, 'rgba(8, 10, 18, 0.58)');
+    vig.addColorStop(0.32, 'rgba(8, 10, 18, 0.0)');
+    vig.addColorStop(0.68, 'rgba(8, 10, 18, 0.0)');
+    vig.addColorStop(1.0, 'rgba(8, 10, 18, 0.58)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+
+    // Ghosted Left & Right Bento Icon Wings (holding floating neon vector icons instead of boring waves!)
+    ctx.save();
+    slanted(ctx, 180, sy + 52, 520, sh - 104, 42, 42);
+    ctx.fillStyle = 'rgba(9, 11, 21, 0.72)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 224, 138, 0.24)';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    slanted(ctx, sx + sw + 60, sy + 52, 520, sh - 104, 42, 42);
+    ctx.fillStyle = 'rgba(9, 11, 21, 0.72)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 224, 138, 0.24)';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+    ctx.restore();
+
+    // Populate Left & Right wing tiles cleanly with crisp tilted vector icons!
+    drawTechIcon(ctx, 'terminal', 340, sy + 184, 0.94, -14, '#5CC8FF', 7.5);
+    drawTechIcon(ctx, 'nodes',    520, sy + 390, 0.94, 12, '#4EE38A', 7.5);
+    drawTechIcon(ctx, 'cursor',   290, sy + 448, 0.86, -18, '#FF7EC6', 7.2);
+
+    drawTechIcon(ctx, 'sparkle',  sx + sw + 200, sy + 188, 0.94, 12, '#B99AFF', 7.5);
+    drawTechIcon(ctx, 'bolt',     sx + sw + 410, sy + 286, 0.98, -10, '#FFC44D', 7.5);
+    drawTechIcon(ctx, 'rocket',   sx + sw + 260, sy + 438, 0.92, 18, '#FF8C52', 7.5);
+
+    const bPad = 26;
+    const m1X = sx + 12, m1Y = sy + 26, m1W = 1480, m1H = sh - 52;
+    const m2X = m1X + m1W + bPad, m2Y = sy + 26, m2W = (sx + sw - 12) - m2X, m2H = 408;
+    const m3Y = m2Y + m2H + 20, m3H = m1H - m2H - 20;
+
+    pctx.clearRect(0, 0, W, H);
+    pctx.save();
+    squircle(pctx, m1X, m1Y, m1W, m1H, 68);
+    pctx.fillStyle = 'rgba(9, 11, 21, 0.94)';
+    pctx.fill();
+
+    squircle(pctx, m2X, m2Y, m2W, m2H, 68);
+    pctx.fillStyle = 'rgba(9, 11, 21, 0.94)';
+    pctx.fill();
+
+    const fCx = m2X + m2W / 2, fCy = m2Y + m2H / 2;
+    pctx.globalCompositeOperation = 'destination-out';
+    flower(pctx, fCx, fCy, 168, 8, 22.5);
+    pctx.fillStyle = '#fff';
+    pctx.fill();
+    pctx.restore();
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.62)';
+    ctx.shadowBlur = 54;
+    ctx.shadowOffsetY = 20;
+    ctx.drawImage(plate, 0, 0);
+    ctx.restore();
+
+    ctx.save();
+    squircle(ctx, m1X, m1Y, m1W, m1H, 68);
+    ctx.strokeStyle = 'rgba(255, 224, 138, 0.36)';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    squircle(ctx, m2X, m2Y, m2W, m2H, 68);
+    ctx.strokeStyle = 'rgba(255, 224, 138, 0.36)';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    flower(ctx, fCx, fCy, 168, 8, 22.5);
+    ctx.strokeStyle = '#FFE08A';
+    ctx.lineWidth = 4.4;
+    ctx.stroke();
+    ctx.restore();
+
+    drawVectorRy(ctx, paths, fCx, fCy + 2, 0.525, 'dark_grain');
+
+    // Bottom Right 3 crisp category pills
+    const chipLabels = [
+      ['AI SYSTEMS', '#FFE08A'],
+      ['CODE', '#FF9EC7'],
+      ['MOTION', '#9EDBFF'],
+    ];
+    const gap = 16;
+    const chipW = (m2W - gap * 2) / 3;
+    chipLabels.forEach(([lbl, col], i) => {
+      const cx = m2X + i * (chipW + gap);
+      ctx.save();
+      pill(ctx, cx, m3Y, chipW, m3H, 'rgba(9, 11, 21, 0.93)');
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = 0.52;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.globalAlpha = 1.0;
+      text(ctx, lbl, cx + chipW / 2, m3Y + m3H / 2 + 2, {
+        font: '700 20px ArchivoVar, sans-serif',
+        fill: col,
+        tracking: '2.2px',
+      });
+      ctx.restore();
+    });
+
+    // Clean Bento Card 1 Typography: RYTHAMO + Yellow Highlight Marker Handle! (Zero wiggly line, zero sloppy pill!)
+    drawExtrudedText4K(ctx, 'RYTHAMO', m1X + 94, m1Y + 216, {
+      fontStr: '900 228px ArchivoVar, sans-serif',
+      steps: 115,
+      totalDx: 48,
+      totalDy: 56,
+      rot: -0.022,
+      tracking: '-3px',
+      palette: 'thermal',
+    });
+
+    drawHandleHighlightTag(ctx, m1X + 100, m1Y + 424, '@Rythamo8055', {
+      rot: -0.022,
+      fill: '#FFE23B',
+      textCol: '#090B15',
+      subTag: 'BUILDING IN PUBLIC  ·  YOUTUBE',
+      subCol: '#FFE08A',
+    });
+    return canvas.toDataURL('image/png').split(',')[1];
+  }
+
+  // =========================================================================
+  // C3: STUDIO MATTE HYBRID (Reference Composition × Concentric M3 Flower Halo × Floating Icons)
+  // Best of everything fused cleanly: deep charcoal canvas matching the reference's calm focus,
+  // crisp floating tech icons across the whole wide strip, concentrated Rythamo + gold marker tag + glowing M3 flower portal!
+  // =========================================================================
+  ctx.fillStyle = '#11131B';
+  ctx.fillRect(0, 0, W, H);
+
+  const pPat = ctx.createPattern(getPlateNoiseTile(), 'repeat');
+  if (pPat.setTransform && typeof DOMMatrix !== 'undefined') pPat.setTransform(new DOMMatrix().scale(1.1));
+  ctx.fillStyle = pPat;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle ambient thermal backlight behind hero area (rich deep violet left + warm gold/coral behind flower right)
+  const gLeft = ctx.createRadialGradient(1180, midY, 80, 1180, midY, 1300);
+  gLeft.addColorStop(0.0, 'rgba(98, 56, 225, 0.16)');
+  gLeft.addColorStop(1.0, 'rgba(17, 19, 27, 0.0)');
+  ctx.fillStyle = gLeft;
+  ctx.fillRect(0, 0, W, H);
+
+  const px = 2660, py = midY;
+  const gRight = ctx.createRadialGradient(px, py, 90, px, py, 820);
+  gRight.addColorStop(0.0, 'rgba(255, 196, 98, 0.22)');
+  gRight.addColorStop(0.45, 'rgba(255, 72, 134, 0.10)');
+  gRight.addColorStop(1.0, 'rgba(17, 19, 27, 0.0)');
+  ctx.fillStyle = gRight;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle concentric rings gently echoing around the right M3 flower portal (subtle echo of B2!)
+  for (let k = 4; k >= 1; k--) {
+    const rw = 440 + k * 145;
+    ctx.save();
+    squircle(ctx, px - rw / 2, py - rw / 2, rw, rw, 110 + k * 24);
+    ctx.strokeStyle = k === 1 ? 'rgba(255, 224, 138, 0.42)' : 'rgba(255, 224, 138, 0.14)';
+    ctx.lineWidth = k === 1 ? 2.8 : 1.6;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Sunlit M3.flower portal on right containing locked 04B_bold_2_hero Ry
+  pctx.clearRect(0, 0, W, H);
+  pctx.save();
+  flower(pctx, px, py, 244, 8, 22.5);
+  pctx.clip();
+  renderShaderField(pctx, W, H, 5, 11.4, 0.45);
+  pctx.restore();
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+  ctx.shadowBlur = 54;
+  ctx.shadowOffsetY = 18;
+  ctx.drawImage(plate, 0, 0);
+  flower(ctx, px, py, 244, 8, 22.5);
+  ctx.strokeStyle = '#FFE08A';
+  ctx.lineWidth = 5.0;
+  ctx.stroke();
+  ctx.restore();
+
+  drawVectorRy(ctx, paths, px, py + 2, 0.765, 'dark_grain');
+
+  // Floating minimal vector icons scattered cleanly across the calm charcoal stage (reference style!)
+  scatterFloatingIcons(ctx, 'studio_wrap');
+
+  // Clean Centered-Left Editorial Typography (inspired by reference: crisp bold RYTHAMO + yellow highlight marker tag + clean subtitle!)
+  drawExtrudedText4K(ctx, 'RYTHAMO', sx + 120, midY - 64, {
+    fontStr: '900 226px ArchivoVar, sans-serif',
+    steps: 120,
+    totalDx: 50,
+    totalDy: 60,
+    rot: -0.022,
+    tracking: '-3px',
+    palette: 'thermal',
+  });
+
+  drawHandleHighlightTag(ctx, sx + 132, midY + 148, '@Rythamo8055', {
+    rot: -0.022,
+    fill: '#FFE23B',
+    textCol: '#090B15',
+    subTag: 'AI SYSTEMS  ·  CODE  ·  MOTION',
+    subCol: 'rgba(255, 247, 232, 0.84)',
+  });
+
+  return canvas.toDataURL('image/png').split(',')[1];
+};
+</script>
+</body>
+</html>

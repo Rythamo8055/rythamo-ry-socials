@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>M3 Expressive Socials Kit</title>
+<style>
+  @font-face { font-family: 'AntonLocal'; src: url('../assets/Anton-Regular.ttf') format('truetype'); font-weight: 400; }
+  @font-face { font-family: 'ArchivoVar'; src: url('../assets/Archivo-Variable.ttf') format('truetype-variations'); font-weight: 100 900; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0a0a0e; display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1500" height="500"></canvas>
+<script src="./lib/m3.js"></script>
+<script src="./lib/grain-shaders.js"></script>
+<script src="./lib/frosted-m3.js"></script>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const bgCanvas = document.createElement('canvas');
+const bgCtx = bgCanvas.getContext('2d');
+
+function setSize(W, H) {
+  canvas.width = bgCanvas.width = W;
+  canvas.height = bgCanvas.height = H;
+}
+
+window.RENDER_AVATAR = async function () {
+  await document.fonts.ready;
+  const W = 1024, H = 1024;
+  setSize(W, H);
+  const { cookie, sunny, clover, pill, text } = globalThis.M3;
+  const { renderField } = globalThis.GrainShaders;
+  const { makeBlurSurface, drawFrostedShape } = globalThis.FrostedM3;
+
+  // Grained Lovable-style warm/cobalt aurora backdrop
+  renderField(bgCtx, W, H, 0, { seed: 2.31, time: 0.4, grainFps: 0 });
+  ctx.drawImage(bgCanvas, 0, 0);
+  const blurBg = makeBlurSurface(bgCanvas, W, H, 12, 1.35);
+
+  // Outer M3.sunny subtle wireframe ring (reads cleanly inside circular social crop)
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+  ctx.lineWidth = 2.5;
+  sunny(ctx, W / 2, H / 2, 430, true, 15);
+  ctx.stroke();
+  ctx.restore();
+
+  // Hero frosted refractive M3.clover container
+  drawFrostedShape(ctx, blurBg, W, H, (c) => clover(c, W / 2, H / 2, 345, 4, 45), {
+    tint: 'rgba(255, 255, 255, 0.13)',
+    rimStart: 'rgba(255, 255, 255, 0.94)',
+    rimEnd: 'rgba(255, 255, 255, 0.20)',
+    rimWidth: 3.5,
+    shadowCol: 'rgba(6, 8, 22, 0.48)',
+    shadowBlur: 56,
+    shadowDy: 24,
+    grainAlpha: 0.28,
+    refractDx: 26,
+    refractDy: -22,
+    refractScale: 1.09,
+  });
+
+  // Inner deep ink M3.cookie seal
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.45)';
+  ctx.shadowBlur = 32;
+  ctx.shadowOffsetY = 14;
+  cookie(ctx, W / 2, H / 2, 175, 9, 10);
+  ctx.fillStyle = '#0D101B';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.32)';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.restore();
+
+  // Bold iconic monogram 'V' (clean at both 1024px and 40px avatar size)
+  text(ctx, 'V', W / 2, H / 2 + 56, {
+    font: '900 164px ArchivoVar, sans-serif',
+    fill: '#FFF6E5',
+    tracking: '-4px',
+  });
+
+  // Tiny M3 pill accent at bottom inside circle safe zone
+  ctx.save();
+  pill(ctx, W / 2 - 58, H / 2 + 215, 116, 30, 'rgba(255,255,255,0.16)');
+  text(ctx, 'RYTHAMO', W / 2, H / 2 + 235, {
+    font: '700 13px "JetBrains Mono", monospace',
+    fill: '#FFFFFF',
+    tracking: '2px',
+  });
+  ctx.restore();
+
+  return canvas.toDataURL('image/png').split(',')[1];
+};
+
+window.RENDER_BANNER = async function () {
+  await document.fonts.ready;
+  const W = 1500, H = 500;
+  setSize(W, H);
+  const { cookie, sunny, clover, flower, arch, squircle, wavyBar, radialClock, pill, text } = globalThis.M3;
+  const { renderField } = globalThis.GrainShaders;
+  const { makeBlurSurface, drawFrostedShape } = globalThis.FrostedM3;
+
+  // Grained Lovable aurora backdrop
+  renderField(bgCtx, W, H, 0, { seed: 3.14, time: 0.8, grainFps: 0 });
+  ctx.drawImage(bgCanvas, 0, 0);
+  const blurBg = makeBlurSurface(bgCanvas, W, H, 10, 1.35);
+
+  // Right-side architectural M3 Expressive shape cluster (clear gap from text lockup)
+  // 1. Subtle M3.arch tonal container
+  drawFrostedShape(ctx, blurBg, W, H, (c) => arch(c, 985, 48, 240, 404, 38), {
+    tint: 'rgba(13, 16, 27, 0.56)',
+    rimStart: 'rgba(255,255,255,0.45)',
+    rimEnd: 'rgba(255,255,255,0.10)',
+    rimWidth: 2,
+    grainAlpha: 0.24,
+  });
+
+  // 2. M3.clover frosted glass overlapping arch
+  drawFrostedShape(ctx, blurBg, W, H, (c) => clover(c, 1315, 250, 165, 4, 45), {
+    tint: 'rgba(255,255,255,0.12)',
+    rimStart: 'rgba(255,255,255,0.88)',
+    rimEnd: 'rgba(255,255,255,0.18)',
+    rimWidth: 2.4,
+    grainAlpha: 0.26,
+    refractDx: 20,
+    refractDy: -16,
+  });
+
+  // 3. M3.sunny wireframe accent top-right
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 243, 217, 0.32)';
+  ctx.lineWidth = 2;
+  sunny(ctx, 1430, 92, 74, true, 12);
+  ctx.stroke();
+  ctx.restore();
+
+  // 4. M3.radialClock inside the arch
+  const dialHours = [6, 5, 4, 5, 7, 9, 12, 15, 16, 14, 13, 14, 15, 17, 19, 18, 16, 14, 12, 10, 8, 7, 6, 5];
+  radialClock(ctx, 1105, 210, 34, 44, dialHours, 1.0, 0, {
+    nightCol: '#F54291',
+    peakCol: '#FFE066',
+    dayCol: '#54E3FF',
+    peakHour: 14,
+    strokeW: 4.5,
+    centerFont: '800 15px ArchivoVar, sans-serif',
+    centerLabel: 'M3',
+  });
+
+  // 5. M3.cookie seal inside clover
+  ctx.save();
+  cookie(ctx, 1315, 250, 58, 9, 14);
+  ctx.fillStyle = '#0D101B';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+  text(ctx, '05', 1315, 260, { font: '900 26px ArchivoVar, sans-serif', fill: '#FFF3D9' });
+  ctx.restore();
+
+  // 6. M3.flower subtle accent bottom-right
+  ctx.save();
+  flower(ctx, 1225, 415, 40, 8, 0);
+  ctx.fillStyle = 'rgba(255, 243, 217, 0.22)';
+  ctx.fill();
+  ctx.restore();
+
+  // Left-center typography lockup (safe from bottom-left avatar & right M3 arch)
+  ctx.save();
+  pill(ctx, 250, 122, 252, 34, 'rgba(255,255,255,0.16)');
+  text(ctx, 'AI SYSTEMS & BACKEND', 376, 144, {
+    font: '700 13px "JetBrains Mono", monospace',
+    fill: '#FFFFFF',
+    tracking: '1.6px',
+  });
+  ctx.restore();
+
+  text(ctx, 'VISHNU VARDHAN', 250, 246, {
+    font: '900 64px ArchivoVar, sans-serif',
+    fill: '#FFFFFF',
+    align: 'left',
+    tracking: '-2.5px',
+  });
+
+  wavyBar(ctx, 252, 286, 340, 5.5, '#FFE066', 6, 34, 0.4);
+
+  // Clean bottom handle pills
+  ctx.save();
+  squircle(ctx, 250, 326, 250, 40, 20);
+  ctx.fillStyle = '#0D101B';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.24)';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+  text(ctx, 'github.com/Rythamo8055', 375, 351, {
+    font: '700 13.5px "JetBrains Mono", monospace',
+    fill: '#FFF6E5',
+    tracking: '0.6px',
+  });
+
+  pill(ctx, 516, 326, 160, 40, 'rgba(255,255,255,0.14)');
+  text(ctx, '@Rythamo8055', 596, 351, {
+    font: '700 13.5px "JetBrains Mono", monospace',
+    fill: '#FFFFFF',
+    tracking: '0.6px',
+  });
+  ctx.restore();
+
+  return canvas.toDataURL('image/png').split(',')[1];
+};
+
+window.RENDER_AVATAR();
+</script>
+</body>
+</html>

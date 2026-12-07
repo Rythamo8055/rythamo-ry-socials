@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rythamo v5 — Vectorized Hand-Sketch Ry Ligatures</title>
+<style>
+  @font-face { font-family: 'AntonLocal'; src: url('../assets/Anton-Regular.ttf') format('truetype'); font-weight: 400; }
+  @font-face { font-family: 'ArchivoVar'; src: url('../assets/Archivo-Variable.ttf') format('truetype-variations'); font-weight: 100 900; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #090b15; display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<canvas id="c" width="2560" height="1440"></canvas>
+<script src="./lib/m3.js"></script>
+<script src="./lib/grain-shaders.js"></script>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const bgCanvas = document.createElement('canvas');
+const bgCtx = bgCanvas.getContext('2d');
+const plate = document.createElement('canvas');
+const pctx = plate.getContext('2d');
+const glyphCanvas = document.createElement('canvas');
+const gctx = glyphCanvas.getContext('2d');
+
+let darkGrainTile = null;
+function getDarkGrainTile() {
+  if (darkGrainTile) return darkGrainTile;
+  const S = 180;
+  darkGrainTile = document.createElement('canvas');
+  darkGrainTile.width = darkGrainTile.height = S;
+  const tctx = darkGrainTile.getContext('2d');
+  const img = tctx.createImageData(S, S);
+  let seed = 0x7a2f19cd;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let i = 0; i < img.data.length; i += 4) {
+    const r = rnd();
+    if (r > 0.83) { img.data[i] = 98; img.data[i + 1] = 92; img.data[i + 2] = 104; }
+    else if (r < 0.25) { img.data[i] = 34; img.data[i + 1] = 32; img.data[i + 2] = 42; }
+    else { img.data[i] = 10; img.data[i + 1] = 12; img.data[i + 2] = 22; }
+    img.data[i + 3] = 255;
+  }
+  tctx.putImageData(img, 0, 0);
+  return darkGrainTile;
+}
+
+function setSize(W, H) {
+  canvas.width = bgCanvas.width = plate.width = glyphCanvas.width = W;
+  canvas.height = bgCanvas.height = plate.height = glyphCanvas.height = H;
+}
+
+function cleanSineWave(targetCtx, x, y, w, strokeW, col, amp = 5.5, waveLen = 38, phase = 0) {
+  targetCtx.save();
+  targetCtx.strokeStyle = col;
+  targetCtx.lineWidth = strokeW;
+  targetCtx.lineCap = 'round';
+  targetCtx.lineJoin = 'round';
+  targetCtx.beginPath();
+  const steps = Math.max(48, Math.round(w / 4));
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps;
+    const px = x + u * w;
+    const env = Math.sin(Math.min(1, u * 8) * (Math.PI / 2)) * Math.sin(Math.min(1, (1 - u) * 8) * (Math.PI / 2));
+    const py = y + Math.sin((px / waveLen) * Math.PI * 2 + phase) * amp * env;
+    if (i === 0) targetCtx.moveTo(px, py);
+    else targetCtx.lineTo(px, py);
+  }
+  targetCtx.stroke();
+  targetCtx.restore();
+}
+
+function drawExtrudedText(targetCtx, str, x, y, opts = {}) {
+  const {
+    size = 168, depth = 36, dx = 1.5, dy = 1.75, rot = -0.036, scaleX = 0.95,
+    faceCol = '#FFF7E8', rimCol = 'rgba(255, 224, 138, 0.72)', tracking = '-3px', align = 'left',
+  } = opts;
+  targetCtx.save();
+  targetCtx.translate(x, y);
+  targetCtx.rotate(rot);
+  targetCtx.scale(scaleX, 1);
+  targetCtx.font = `400 ${size}px AntonLocal, sans-serif`;
+  targetCtx.textAlign = align;
+  targetCtx.textBaseline = 'middle';
+  if ('letterSpacing' in targetCtx) targetCtx.letterSpacing = tracking;
+
+  targetCtx.save();
+  targetCtx.shadowColor = 'rgba(0, 0, 0, 0.68)';
+  targetCtx.shadowBlur = 28;
+  targetCtx.shadowOffsetX = depth * dx + 6;
+  targetCtx.shadowOffsetY = depth * dy + 12;
+  targetCtx.fillStyle = '#090B15';
+  targetCtx.fillText(str, 0, 0);
+  targetCtx.restore();
+
+  for (let i = depth; i >= 1; i--) {
+    const f = i / depth;
+    const rawH = 278 + (1 - f) * 116;
+    const h = ((rawH % 360) + 360) % 360;
+    const sat = 70 + (1 - f) * 22;
+    const lit = 14 + Math.pow(1 - f, 1.15) * 44;
+    targetCtx.fillStyle = `hsl(${h.toFixed(0)}, ${sat.toFixed(0)}%, ${lit.toFixed(0)}%)`;
+    targetCtx.fillText(str, i * dx, i * dy);
+  }
+  targetCtx.fillStyle = faceCol;
+  targetCtx.fillText(str, 0, 0);
+  if (rimCol) {
+    targetCtx.strokeStyle = rimCol;
+    targetCtx.lineWidth = 2.4;
+    targetCtx.strokeText(str, 0, 0);
+  }
+  targetCtx.restore();
+}
+
+/**
+ * Render grainy stroke pass onto glyphCanvas then composite onto targetCtx,
+ * optionally overlaying a smooth V valley slice cleanly in the cup!
+ */
+function renderSketchGlyph(targetCtx, cx, cy, scale, mode) {
+  const W = targetCtx.canvas.width, H = targetCtx.canvas.height;
+  gctx.clearRect(0, 0, W, H);
+  gctx.save();
+  gctx.translate(cx, cy);
+  gctx.scale(scale, scale);
+  gctx.lineCap = 'round';
+  gctx.lineJoin = 'round';
+  gctx.strokeStyle = '#FFFFFF';
+  gctx.fillStyle = '#FFFFFF';
+
+  if (mode === 'S1_loop') {
+    // Faithful to Top #1 / Middle #1: Smooth R -> deep cup -> tall stem -> graceful closed/swept y loop
+    gctx.lineWidth = 22;
+    // Left vertical spine of R
+    gctx.beginPath();
+    gctx.moveTo(-78, -98);
+    gctx.lineTo(-78, 34);
+    gctx.stroke();
+
+    // Top bar & curved R bowl pulling cleanly down-right into a wide V-cup -> up-right to y tip
+    gctx.beginPath();
+    gctx.moveTo(-88, -94);
+    gctx.bezierCurveTo(-18, -110, 22, -78, 12, -46);
+    gctx.bezierCurveTo(2, -14, -52, -16, -74, -22);
+    // R kicking leg drops down-right to valley (+18, +42) then sweeps right-up to (+76, -12)
+    gctx.bezierCurveTo(-30, -8, -8, 40, 22, 42);
+    gctx.bezierCurveTo(50, 42, 68, 12, 78, -22);
+    gctx.stroke();
+
+    // Right arm descends cleanly into expressive calligraphic closed loop crossing cleanly at stem
+    gctx.beginPath();
+    gctx.moveTo(78, -22);
+    gctx.bezierCurveTo(72, 48, 58, 114, 34, 116);
+    gctx.bezierCurveTo(10, 118, 8, 66, 98, 22);
+    gctx.stroke();
+  } else if (mode === 'S2_hook_V') {
+    // Faithful to Top #3 & Bottom-Left: Expressive wide R crossbar + sharp V valley + open curved y tail
+    // PLUS smooth contrast V inlaid in the valley!
+    gctx.lineWidth = 24;
+    // Left vertical R spine
+    gctx.beginPath();
+    gctx.moveTo(-78, -94);
+    gctx.lineTo(-78, 30);
+    gctx.stroke();
+
+    // Wide sweeping top crossbar overhang + R bowl
+    gctx.beginPath();
+    gctx.moveTo(-92, -90);
+    gctx.bezierCurveTo(-24, -104, 18, -82, 8, -48);
+    gctx.bezierCurveTo(-2, -16, -48, -18, -74, -20);
+    gctx.stroke();
+
+    // Continuous descending tail hook (starts from right arm peak (+78, -18) down into left sweeping hook)
+    gctx.beginPath();
+    gctx.moveTo(78, -18);
+    gctx.bezierCurveTo(70, 56, 48, 108, 4, 110);
+    gctx.bezierCurveTo(-26, 112, -34, 92, -32, 80);
+    gctx.stroke();
+
+    // Grainy left-leg arm descending down to V vertex (16, 42)
+    gctx.beginPath();
+    gctx.moveTo(-48, -18);
+    gctx.bezierCurveTo(-18, 2, 2, 26, 18, 40);
+    gctx.stroke();
+  } else {
+    // S3_bold: High-impact bold emblem version (28px heavy stroke) following Bottom-Left & Top #2 proportions
+    gctx.lineWidth = 28;
+    // Strong vertical spine
+    gctx.beginPath();
+    gctx.moveTo(-76, -96);
+    gctx.lineTo(-76, 30);
+    gctx.stroke();
+
+    // Tight bowl + wide crossbar sweep
+    gctx.beginPath();
+    gctx.moveTo(-90, -94);
+    gctx.bezierCurveTo(-12, -106, 20, -76, 10, -44);
+    gctx.bezierCurveTo(0, -14, -46, -16, -72, -18);
+    gctx.stroke();
+
+    // Unified sweeping V-cup into tall right arm + open bold hook
+    gctx.beginPath();
+    gctx.moveTo(-46, -16);
+    gctx.bezierCurveTo(-14, 10, 4, 44, 26, 44);
+    gctx.bezierCurveTo(50, 44, 68, 12, 78, -24);
+    gctx.stroke();
+
+    gctx.beginPath();
+    gctx.moveTo(78, -24);
+    gctx.bezierCurveTo(72, 50, 52, 106, 2, 108);
+    gctx.bezierCurveTo(-24, 110, -34, 96, -34, 84);
+    gctx.stroke();
+  }
+
+  // Fill strokes cleanly with dark grainy texture
+  gctx.globalCompositeOperation = 'source-atop';
+  const pat = gctx.createPattern(getDarkGrainTile(), 'repeat');
+  if (pat.setTransform && typeof DOMMatrix !== 'undefined') {
+    pat.setTransform(new DOMMatrix().scale(0.8 / Math.max(0.4, scale)));
+  }
+  gctx.fillStyle = pat;
+  gctx.fillRect(-350, -350, 700, 700);
+  gctx.restore();
+
+  targetCtx.drawImage(glyphCanvas, 0, 0);
+
+  // For S2_hook_V (and subtle highlight in S3), draw the SMOOTH untextured 'V' fork sitting cleanly in the cup!
+  if (mode === 'S2_hook_V') {
+    targetCtx.save();
+    targetCtx.translate(cx, cy);
+    targetCtx.scale(scale, scale);
+    targetCtx.lineCap = 'round';
+    targetCtx.lineJoin = 'round';
+    targetCtx.strokeStyle = '#D91B5C'; // Razor-smooth infrared crimson V bridging R's leg to y's right arm!
+    targetCtx.lineWidth = 22;
+    targetCtx.beginPath();
+    targetCtx.moveTo(-22, -4);
+    targetCtx.lineTo(18, 42);
+    targetCtx.lineTo(78, -18);
+    targetCtx.stroke();
+    targetCtx.restore();
+  }
+}
+
+function renderAvatar(mode) {
+  const W = 1024, H = 1024;
+  setSize(W, H);
+  const { flower } = globalThis.M3;
+
+  globalThis.GrainShaders.renderField(bgCtx, W, H, 5, { seed: 11.4, time: 0.45, grainFps: 0 });
+  ctx.drawImage(bgCanvas, 0, 0);
+
+  pctx.clearRect(0, 0, W, H);
+  pctx.fillStyle = '#090B15';
+  pctx.fillRect(0, 0, W, H);
+  pctx.save();
+  pctx.globalCompositeOperation = 'destination-out';
+  flower(pctx, W / 2, H / 2, 376, 8, 22.5);
+  pctx.fillStyle = '#fff';
+  pctx.fill();
+  pctx.restore();
+  ctx.drawImage(plate, 0, 0);
+
+  ctx.save();
+  flower(ctx, W / 2, H / 2, 376, 8, 22.5);
+  ctx.strokeStyle = '#FFE08A';
+  ctx.lineWidth = 4.2;
+  ctx.stroke();
+  ctx.restore();
+
+  renderSketchGlyph(ctx, W / 2 + 10, H / 2 - 4, 1.54, mode);
+}
+
+function renderBannerCore(W, H, safeX, safeY, safeW, safeH, mode = 'S2_hook_V') {
+  const { slanted, flower, pill, text } = globalThis.M3;
+
+  globalThis.GrainShaders.renderField(bgCtx, W, H, 5, { seed: 11.4, time: 0.6, grainFps: 0 });
+  ctx.drawImage(bgCanvas, 0, 0);
+
+  if (H > 600) {
+    ctx.save();
+    const vig = ctx.createLinearGradient(0, 0, 0, H);
+    vig.addColorStop(0, 'rgba(8, 10, 18, 0.52)');
+    vig.addColorStop(0.32, 'rgba(8, 10, 18, 0.0)');
+    vig.addColorStop(0.68, 'rgba(8, 10, 18, 0.0)');
+    vig.addColorStop(1, 'rgba(8, 10, 18, 0.52)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+
+  pctx.clearRect(0, 0, W, H);
+  pctx.save();
+  slanted(pctx, safeX, safeY, safeW, safeH, 48, 36);
+  pctx.fillStyle = 'rgba(9, 11, 21, 0.94)';
+  pctx.fill();
+
+  const flowerX = safeX + safeW - 228;
+  const flowerY = safeY + safeH / 2;
+  pctx.globalCompositeOperation = 'destination-out';
+  flower(pctx, flowerX, flowerY, 162, 8, 22.5);
+  pctx.fillStyle = '#fff';
+  pctx.fill();
+  pctx.restore();
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.58)';
+  ctx.shadowBlur = 46;
+  ctx.shadowOffsetY = 20;
+  ctx.drawImage(plate, 0, 0);
+  ctx.restore();
+
+  ctx.save();
+  slanted(ctx, safeX, safeY, safeW, safeH, 48, 36);
+  ctx.strokeStyle = 'rgba(255,255,255,0.20)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  flower(ctx, flowerX, flowerY, 162, 8, 22.5);
+  ctx.strokeStyle = '#FFE08A';
+  ctx.lineWidth = 3.6;
+  ctx.stroke();
+  ctx.restore();
+
+  renderSketchGlyph(ctx, flowerX + 6, flowerY - 2, 0.68, mode);
+
+  drawExtrudedText(ctx, 'RYTHAMO', safeX + 74, safeY + 138, {
+    size: 168,
+    depth: 36,
+    dx: 1.5,
+    dy: 1.75,
+    rot: -0.036,
+    scaleX: 0.95,
+    faceCol: '#FFF7E8',
+    rimCol: 'rgba(255, 224, 138, 0.72)',
+    tracking: '-3px',
+  });
+
+  cleanSineWave(ctx, safeX + 80, safeY + 258, 360, 4.6, '#FFAE2B', 6.0, 40, 0.25);
+
+  ctx.save();
+  pill(ctx, safeX + 80, safeY + 302, 248, 44, 'rgba(255,255,255,0.10)');
+  ctx.strokeStyle = 'rgba(255, 224, 138, 0.34)';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+  text(ctx, '@Rythamo8055', safeX + 204, safeY + 329, {
+    font: '700 17px "JetBrains Mono", monospace',
+    fill: '#FFF7E8',
+    tracking: '1px',
+  });
+  ctx.restore();
+}
+
+const TARGETS = {
+  S1_loop: () => renderAvatar('S1_loop'),
+  S2_hook_V: () => renderAvatar('S2_hook_V'),
+  S3_bold: () => renderAvatar('S3_bold'),
+  yt_banner: () => {
+    setSize(2560, 1440);
+    renderBannerCore(2560, 1440, 650, 522, 1260, 396, 'S2_hook_V');
+  },
+  social_banner: () => {
+    setSize(1500, 500);
+    renderBannerCore(1500, 500, 215, 48, 1140, 404, 'S2_hook_V');
+  },
+};
+
+window.RENDER_ITEM = async function (key) {
+  await document.fonts.ready;
+  TARGETS[key]();
+  return canvas.toDataURL('image/png').split(',')[1];
+};
+
+window.RENDER_ITEM('S2_hook_V');
+</script>
+</body>
+</html>

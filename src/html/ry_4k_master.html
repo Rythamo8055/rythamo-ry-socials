@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rythamo — 4K Master Studio Brand Suite</title>
+<style>
+  @font-face {
+    font-family: 'AntonLocal';
+    src: url('../assets/Anton-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'ArchivoVar';
+    src: url('../assets/Archivo-Variable.ttf') format('truetype-variations');
+    font-weight: 100 900;
+    font-display: block;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #090b15; display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<canvas id="c" width="3840" height="2160"></canvas>
+<script src="./lib/m3.js"></script>
+<script src="./lib/grain-shaders.js"></script>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const bgCanvas = document.createElement('canvas');
+const bgCtx = bgCanvas.getContext('2d');
+const plate = document.createElement('canvas');
+const pctx = plate.getContext('2d');
+const glyphCanvas = document.createElement('canvas');
+const gctx = glyphCanvas.getContext('2d');
+
+let darkGrainTile = null;
+function getDarkGrainTile() {
+  if (darkGrainTile) return darkGrainTile;
+  const S = 240;
+  darkGrainTile = document.createElement('canvas');
+  darkGrainTile.width = darkGrainTile.height = S;
+  const tctx = darkGrainTile.getContext('2d');
+  const img = tctx.createImageData(S, S);
+  let seed = 0x5c4d3b2a;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let i = 0; i < img.data.length; i += 4) {
+    const r = rnd();
+    if (r > 0.84) { img.data[i] = 94; img.data[i + 1] = 90; img.data[i + 2] = 104; }
+    else if (r < 0.24) { img.data[i] = 32; img.data[i + 1] = 30; img.data[i + 2] = 40; }
+    else { img.data[i] = 9; img.data[i + 1] = 11; img.data[i + 2] = 21; }
+    img.data[i + 3] = 255;
+  }
+  tctx.putImageData(img, 0, 0);
+  return darkGrainTile;
+}
+
+let goldGrainTile = null;
+function getGoldGrainTile() {
+  if (goldGrainTile) return goldGrainTile;
+  const S = 240;
+  goldGrainTile = document.createElement('canvas');
+  goldGrainTile.width = goldGrainTile.height = S;
+  const tctx = goldGrainTile.getContext('2d');
+  const img = tctx.createImageData(S, S);
+  let seed = 0x9e3779b9;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let i = 0; i < img.data.length; i += 4) {
+    const r = rnd();
+    if (r > 0.80) { img.data[i] = 255; img.data[i + 1] = 247; img.data[i + 2] = 222; }
+    else if (r < 0.25) { img.data[i] = 230; img.data[i + 1] = 178; img.data[i + 2] = 96; }
+    else { img.data[i] = 255; img.data[i + 1] = 224; img.data[i + 2] = 138; }
+    img.data[i + 3] = 255;
+  }
+  tctx.putImageData(img, 0, 0);
+  return goldGrainTile;
+}
+
+let plateMicroNoise = null;
+function getPlateNoiseTile() {
+  if (plateMicroNoise) return plateMicroNoise;
+  const S = 180;
+  plateMicroNoise = document.createElement('canvas');
+  plateMicroNoise.width = plateMicroNoise.height = S;
+  const tctx = plateMicroNoise.getContext('2d');
+  const img = tctx.createImageData(S, S);
+  let seed = 0x31415927;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = Math.floor((rnd() - 0.5) * 18);
+    img.data[i] = Math.max(0, 12 + v);
+    img.data[i + 1] = Math.max(0, 14 + v);
+    img.data[i + 2] = Math.max(0, 26 + v);
+    img.data[i + 3] = 42;
+  }
+  tctx.putImageData(img, 0, 0);
+  return plateMicroNoise;
+}
+
+function setSize(W, H) {
+  canvas.width = bgCanvas.width = plate.width = glyphCanvas.width = W;
+  canvas.height = bgCanvas.height = plate.height = glyphCanvas.height = H;
+}
+
+// Render brushed thermal WebGL field cleanly scaled so 4K/2K/1K keep identical tactile brush weight + crisp native micro-grain
+function renderBrushedFieldMaster(targetCtx, W, H, seed = 11.4, time = 0.58) {
+  const { renderField } = globalThis.GrainShaders;
+  // Render base field at 1920px-class density for lush visible horizontal brushed fibers, then composite fine native 4K silver grain
+  const refW = Math.min(W, 2048);
+  const refH = Math.round(H * (refW / W));
+  renderField(bgCtx, refW, refH, 5, { seed, time, grainFps: 0 });
+  targetCtx.save();
+  targetCtx.imageSmoothingEnabled = true;
+  targetCtx.imageSmoothingQuality = 'high';
+  targetCtx.drawImage(bgCanvas, 0, 0, refW, refH, 0, 0, W, H);
+  targetCtx.restore();
+}
+
+function drawVectorRy(targetCtx, paths, cx, cy, scale, fillMode = 'dark_grain', rimCol = null) {
+  const W = targetCtx.canvas.width;
+  const H = targetCtx.canvas.height;
+  gctx.clearRect(0, 0, W, H);
+  gctx.save();
+  gctx.translate(cx, cy);
+  gctx.scale(scale, scale);
+  gctx.translate(-220, -220);
+  gctx.fillStyle = '#FFFFFF';
+  for (const d of paths) {
+    gctx.fill(new Path2D(d), 'nonzero');
+  }
+  gctx.restore();
+
+  gctx.save();
+  gctx.globalCompositeOperation = 'source-atop';
+  if (fillMode === 'thermal') {
+    globalThis.GrainShaders.renderField(bgCtx, W, H, 5, { seed: 11.4, time: 0.45, grainFps: 0 });
+    gctx.drawImage(bgCanvas, 0, 0);
+  } else {
+    const tile = fillMode === 'gold_grain' ? getGoldGrainTile() : getDarkGrainTile();
+    const pat = gctx.createPattern(tile, 'repeat');
+    if (pat.setTransform && typeof DOMMatrix !== 'undefined') {
+      const gs = Math.max(0.5, scale * 0.72);
+      pat.setTransform(new DOMMatrix().scale(gs));
+    }
+    gctx.fillStyle = pat;
+    gctx.fillRect(0, 0, W, H);
+  }
+  gctx.restore();
+
+  if (rimCol) {
+    targetCtx.save();
+    targetCtx.translate(cx, cy);
+    targetCtx.scale(scale, scale);
+    targetCtx.translate(-220, -220);
+    targetCtx.strokeStyle = rimCol;
+    targetCtx.lineWidth = 4.8 / scale;
+    targetCtx.lineCap = 'round';
+    targetCtx.lineJoin = 'round';
+    for (const d of paths) {
+      targetCtx.stroke(new Path2D(d));
+    }
+    targetCtx.restore();
+  }
+
+  targetCtx.drawImage(glyphCanvas, 0, 0);
+}
+
+function cleanSineWave(targetCtx, x, y, w, strokeW, col, amp = 8, waveLen = 58, phase = 0.25) {
+  targetCtx.save();
+  targetCtx.strokeStyle = col;
+  targetCtx.lineWidth = strokeW;
+  targetCtx.lineCap = 'round';
+  targetCtx.lineJoin = 'round';
+  targetCtx.beginPath();
+  const steps = Math.max(96, Math.round(w / 3));
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps;
+    const px = x + u * w;
+    const env = Math.sin(Math.min(1, u * 8) * (Math.PI / 2)) * Math.sin(Math.min(1, (1 - u) * 8) * (Math.PI / 2));
+    const py = y + Math.sin((px / waveLen) * Math.PI * 2 + phase) * amp * env;
+    if (i === 0) targetCtx.moveTo(px, py);
+    else targetCtx.lineTo(px, py);
+  }
+  targetCtx.stroke();
+  targetCtx.restore();
+}
+
+function drawExtrudedText4K(targetCtx, str, x, y, opts = {}) {
+  const {
+    fontStr,
+    steps = 110,
+    totalDx = 54,
+    totalDy = 64,
+    rot = -0.026,
+    scaleX = 1.0,
+    tracking = '-2px',
+    rimCol = 'rgba(255, 224, 138, 0.78)',
+  } = opts;
+
+  targetCtx.save();
+  targetCtx.translate(x, y);
+  targetCtx.rotate(rot);
+  targetCtx.scale(scaleX, 1);
+  targetCtx.font = fontStr;
+  targetCtx.textAlign = 'left';
+  targetCtx.textBaseline = 'middle';
+  if ('letterSpacing' in targetCtx) targetCtx.letterSpacing = tracking;
+
+  // Ambient shadow beneath extruded slab
+  targetCtx.save();
+  targetCtx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+  targetCtx.shadowBlur = 42;
+  targetCtx.shadowOffsetX = totalDx + 10;
+  targetCtx.shadowOffsetY = totalDy + 16;
+  targetCtx.fillStyle = '#070912';
+  targetCtx.fillText(str, 0, 0);
+  targetCtx.restore();
+
+  // Ultra-smooth subpixel thermal gradient extrude stack (zero 4K stair-stepping)
+  for (let i = steps; i >= 1; i--) {
+    const f = i / steps;
+    const hue = 278 + (1 - f) * 116;
+    const hNorm = hue >= 360 ? hue - 360 : hue;
+    const sat = 70 + (1 - f) * 24;
+    const lit = 13 + Math.pow(1 - f, 1.15) * 45;
+    targetCtx.fillStyle = `hsl(${hNorm.toFixed(1)}, ${sat.toFixed(1)}%, ${lit.toFixed(1)}%)`;
+    targetCtx.fillText(str, f * totalDx, f * totalDy);
+  }
+
+  // Sculptural warm cream vertical gradient across front letter face
+  const m = targetCtx.measureText(str);
+  const fGrad = targetCtx.createLinearGradient(0, -100, 0, 100);
+  fGrad.addColorStop(0.0, '#FFFDF7');
+  fGrad.addColorStop(0.55, '#FFF5E0');
+  fGrad.addColorStop(1.0, '#FFE4B5');
+  targetCtx.fillStyle = fGrad;
+  targetCtx.fillText(str, 0, 0);
+
+  targetCtx.strokeStyle = rimCol;
+  targetCtx.lineWidth = 2.8;
+  targetCtx.strokeText(str, 0, 0);
+  targetCtx.restore();
+}
+
+async function ensureFonts() {
+  await document.fonts.load('400 240px AntonLocal');
+  await document.fonts.load('900 200px ArchivoVar');
+  await document.fonts.load('700 32px ArchivoVar');
+  await document.fonts.ready;
+}
+
+window.RENDER_4K = async function (mode, paths, drawScale = 1.18) {
+  await ensureFonts();
+  const { slanted, flower, pill, text } = globalThis.M3;
+
+  // --- High-res Square Icons & Stamps (2048x2048 & 4096x4096) ---
+  if (mode === 'avatar_flower_2048' || mode === 'avatar_flower_4096') {
+    const S = mode === 'avatar_flower_4096' ? 4096 : 2048;
+    const mul = S / 1024;
+    setSize(S, S);
+    renderBrushedFieldMaster(ctx, S, S, 11.4, 0.45);
+
+    pctx.clearRect(0, 0, S, S);
+    pctx.fillStyle = '#090B15';
+    pctx.fillRect(0, 0, S, S);
+    pctx.save();
+    pctx.globalCompositeOperation = 'destination-out';
+    flower(pctx, S / 2, S / 2, 376 * mul, 8, 22.5);
+    pctx.fillStyle = '#fff';
+    pctx.fill();
+    pctx.restore();
+    ctx.drawImage(plate, 0, 0);
+
+    ctx.save();
+    flower(ctx, S / 2, S / 2, 376 * mul, 8, 22.5);
+    ctx.strokeStyle = '#FFE08A';
+    ctx.lineWidth = 4.2 * mul;
+    ctx.stroke();
+    ctx.restore();
+
+    drawVectorRy(ctx, paths, S / 2, 514 * mul, drawScale * mul, 'dark_grain');
+    return canvas.toDataURL('image/png').split(',')[1];
+  }
+
+  if (mode === 'stamp_dark_transparent_2048' || mode === 'stamp_thermal_transparent_2048' ||
+      mode === 'stamp_gold_transparent_2048' || mode === 'stamp_on_dark_card_2048') {
+    const S = 2048;
+    setSize(S, S);
+    ctx.clearRect(0, 0, S, S);
+    if (mode === 'stamp_on_dark_card_2048') {
+      ctx.fillStyle = '#090B15';
+      ctx.fillRect(0, 0, S, S);
+      drawVectorRy(ctx, paths, S / 2, S / 2, 3.24, 'thermal', '#FFE08A');
+    } else if (mode === 'stamp_thermal_transparent_2048') {
+      drawVectorRy(ctx, paths, S / 2, S / 2, 3.90, 'thermal', null);
+    } else if (mode === 'stamp_gold_transparent_2048') {
+      drawVectorRy(ctx, paths, S / 2, S / 2, 3.90, 'gold_grain');
+    } else {
+      drawVectorRy(ctx, paths, S / 2, S / 2, 3.90, 'dark_grain');
+    }
+    return canvas.toDataURL('image/png').split(',')[1];
+  }
+
+  // --- Unified 4K / High-DPI Master Banner Composer ---
+  function renderMasterBanner(W, H, safeX, safeY, safeW, safeH, variant = 'archivo') {
+    setSize(W, H);
+    const unit = safeH / 376.0; // normalized scale (~1.5 for 4K 3840x2160, ~1.05 for 3000x1000)
+
+    // 1. Brushed thermal WebGL field background
+    renderBrushedFieldMaster(ctx, W, H, 11.4, 0.58);
+
+    // Cinema vertical framing vignette on tall 16:9 YouTube canvas (frames desktop + TV view)
+    if (H > W * 0.45) {
+      ctx.save();
+      const vig = ctx.createLinearGradient(0, 0, 0, H);
+      vig.addColorStop(0.0, 'rgba(7, 9, 18, 0.58)');
+      vig.addColorStop(0.32, 'rgba(7, 9, 18, 0.0)');
+      vig.addColorStop(0.68, 'rgba(7, 9, 18, 0.0)');
+      vig.addColorStop(1.0, 'rgba(7, 9, 18, 0.58)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+
+    // 2. Sculpted obsidian M3.slanted plate + recessed M3.flower cutout
+    const flowerX = safeX + safeW - 224 * unit;
+    const flowerY = safeY + safeH / 2;
+    const flowerR = 158 * unit;
+
+    pctx.clearRect(0, 0, W, H);
+    pctx.save();
+    slanted(pctx, safeX, safeY, safeW, safeH, 48 * unit, 36 * unit);
+    const pGrad = pctx.createRadialGradient(
+      safeX + safeW * 0.28, safeY + safeH * 0.42, 40 * unit,
+      safeX + safeW * 0.50, safeY + safeH * 0.50, safeW * 0.85
+    );
+    pGrad.addColorStop(0, 'rgba(18, 22, 38, 0.96)');
+    pGrad.addColorStop(1, 'rgba(8, 10, 18, 0.96)');
+    pctx.fillStyle = pGrad;
+    pctx.fill();
+
+    // Ultra-subtle tactile matte grain inside dark obsidian plate
+    pctx.globalCompositeOperation = 'source-atop';
+    const platePat = pctx.createPattern(getPlateNoiseTile(), 'repeat');
+    if (platePat.setTransform && typeof DOMMatrix !== 'undefined') {
+      platePat.setTransform(new DOMMatrix().scale(unit * 0.75));
+    }
+    pctx.fillStyle = platePat;
+    pctx.fillRect(safeX - 20, safeY - 20, safeW + 40, safeH + 40);
+
+    // Cut crisp M3.flower portal cleanly through plate
+    pctx.globalCompositeOperation = 'destination-out';
+    flower(pctx, flowerX, flowerY, flowerR, 8, 22.5);
+    pctx.fillStyle = '#fff';
+    pctx.fill();
+    pctx.restore();
+
+    // Recessed inner lip shadow inside the flower portal for milled hardware depth
+    ctx.save();
+    flower(ctx, flowerX, flowerY, flowerR, 8, 22.5);
+    ctx.clip();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+    ctx.shadowBlur = 16 * unit;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 5 * unit;
+    flower(ctx, flowerX, flowerY, flowerR, 8, 22.5);
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.lineWidth = 8 * unit;
+    ctx.stroke();
+    ctx.restore();
+
+    // Composite obsidian slab over field with deep studio ambient elevation
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.64)';
+    ctx.shadowBlur = 52 * unit;
+    ctx.shadowOffsetY = 22 * unit;
+    ctx.drawImage(plate, 0, 0);
+    ctx.restore();
+
+    // Warm champagne-gold diagonal specular rim around dark card + #FFE08A M3.flower gold lip
+    ctx.save();
+    slanted(ctx, safeX, safeY, safeW, safeH, 48 * unit, 36 * unit);
+    const rimGrad = ctx.createLinearGradient(safeX, safeY, safeX + safeW, safeY + safeH);
+    rimGrad.addColorStop(0.0, 'rgba(255, 224, 138, 0.44)');
+    rimGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.16)');
+    rimGrad.addColorStop(1.0, 'rgba(255, 190, 120, 0.36)');
+    ctx.strokeStyle = rimGrad;
+    ctx.lineWidth = 2.2 * unit;
+    ctx.stroke();
+
+    flower(ctx, flowerX, flowerY, flowerR, 8, 22.5);
+    ctx.strokeStyle = '#FFE08A';
+    ctx.lineWidth = 3.6 * unit;
+    ctx.stroke();
+    ctx.restore();
+
+    // 3. Locked-in 04B_bold_2_hero Ry emblem inside recessed flower portal
+    drawVectorRy(ctx, paths, flowerX, flowerY + 2 * unit, 0.49 * unit, 'dark_grain');
+
+    // 4. Crisp 4K 3D-extruded RYTHAMO wordmark + wave + metadata row
+    const isSocial = H === 1000;
+    const textX = safeX + (isSocial ? 68 * unit : 86 * unit);
+    const titleY = safeY + 140 * unit;
+    if (variant === 'archivo') {
+      const fPx = isSocial ? Math.round(108 * unit) : Math.round(126 * unit);
+      drawExtrudedText4K(ctx, 'RYTHAMO', textX, titleY, {
+        fontStr: `900 ${fPx}px ArchivoVar, sans-serif`,
+        steps: 105,
+        totalDx: (isSocial ? 28 : 34) * unit,
+        totalDy: (isSocial ? 34 : 40) * unit,
+        rot: -0.026,
+        scaleX: 1.0,
+        tracking: `${(-2 * unit).toFixed(1)}px`,
+      });
+    } else {
+      drawExtrudedText4K(ctx, 'RYTHAMO', textX, titleY, {
+        fontStr: `400 ${Math.round(166 * unit)}px AntonLocal, sans-serif`,
+        steps: 110,
+        totalDx: 40 * unit,
+        totalDy: 46 * unit,
+        rot: -0.028,
+        scaleX: 1.04,
+        tracking: `${(4 * unit).toFixed(1)}px`,
+      });
+    }
+
+    const waveW = variant === 'archivo' ? (isSocial ? 450 * unit : 515 * unit) : 480 * unit;
+    cleanSineWave(ctx, textX + 4 * unit, safeY + 246 * unit, waveW, 4.6 * unit, '#FFAE2B', 5.8 * unit, 40 * unit, 0.25);
+
+    const rowY = safeY + 306 * unit;
+    ctx.save();
+    pill(ctx, textX + 4 * unit, rowY - 21 * unit, 232 * unit, 42 * unit, 'rgba(255, 255, 255, 0.09)');
+    ctx.strokeStyle = 'rgba(255, 224, 138, 0.36)';
+    ctx.lineWidth = 1.4 * unit;
+    ctx.stroke();
+    text(ctx, '@Rythamo8055', textX + 120 * unit, rowY + 1.5 * unit, {
+      font: `700 ${Math.round(17 * unit)}px "JetBrains Mono", monospace`,
+      fill: '#FFF7E8',
+      tracking: `${(0.8 * unit).toFixed(1)}px`,
+    });
+
+    text(ctx, 'AI SYSTEMS   ·   CODE   ·   MOTION', textX + 440 * unit, rowY + 1.5 * unit, {
+      font: `700 ${Math.round(15 * unit)}px ArchivoVar, sans-serif`,
+      fill: '#FFE08A',
+      tracking: `${(2.4 * unit).toFixed(1)}px`,
+    });
+    ctx.restore();
+  }
+
+  if (mode === 'yt_banner_4k_archivo') {
+    renderMasterBanner(3840, 2160, 900, 798, 2040, 564, 'archivo');
+    return canvas.toDataURL('image/png').split(',')[1];
+  }
+  if (mode === 'yt_banner_4k_anton') {
+    renderMasterBanner(3840, 2160, 930, 798, 1980, 564, 'anton');
+    return canvas.toDataURL('image/png').split(',')[1];
+  }
+  if (mode === 'yt_banner_2560_archivo') {
+    renderMasterBanner(2560, 1440, 600, 532, 1360, 376, 'archivo');
+    return canvas.toDataURL('image/png').split(',')[1];
+  }
+  if (mode === 'social_banner_3000x1000') {
+    renderMasterBanner(3000, 1000, 296, 104, 2408, 792, 'archivo');
+    return canvas.toDataURL('image/png').split(',')[1];
+  }
+  return '';
+};
+</script>
+</body>
+</html>

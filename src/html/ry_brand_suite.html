@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rythamo — Final Brand Kit (Avatar + Stamps + YouTube Banner)</title>
+<style>
+  @font-face {
+    font-family: 'AntonLocal';
+    src: url('../assets/Anton-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'ArchivoVar';
+    src: url('../assets/Archivo-Variable.ttf') format('truetype-variations');
+    font-weight: 100 900;
+    font-display: block;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #090b15; display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<canvas id="c" width="2560" height="1440"></canvas>
+<script src="./lib/m3.js"></script>
+<script src="./lib/grain-shaders.js"></script>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const bgCanvas = document.createElement('canvas');
+const bgCtx = bgCanvas.getContext('2d');
+const plate = document.createElement('canvas');
+const pctx = plate.getContext('2d');
+const glyphCanvas = document.createElement('canvas');
+const gctx = glyphCanvas.getContext('2d');
+
+let darkGrainTile = null;
+function getDarkGrainTile() {
+  if (darkGrainTile) return darkGrainTile;
+  const S = 180;
+  darkGrainTile = document.createElement('canvas');
+  darkGrainTile.width = darkGrainTile.height = S;
+  const tctx = darkGrainTile.getContext('2d');
+  const img = tctx.createImageData(S, S);
+  let seed = 0x5c4d3b2a;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let i = 0; i < img.data.length; i += 4) {
+    const r = rnd();
+    if (r > 0.84) { img.data[i] = 92; img.data[i + 1] = 88; img.data[i + 2] = 102; }
+    else if (r < 0.24) { img.data[i] = 32; img.data[i + 1] = 30; img.data[i + 2] = 40; }
+    else { img.data[i] = 9; img.data[i + 1] = 11; img.data[i + 2] = 21; }
+    img.data[i + 3] = 255;
+  }
+  tctx.putImageData(img, 0, 0);
+  return darkGrainTile;
+}
+
+let goldGrainTile = null;
+function getGoldGrainTile() {
+  if (goldGrainTile) return goldGrainTile;
+  const S = 180;
+  goldGrainTile = document.createElement('canvas');
+  goldGrainTile.width = goldGrainTile.height = S;
+  const tctx = goldGrainTile.getContext('2d');
+  const img = tctx.createImageData(S, S);
+  let seed = 0x9e3779b9;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let i = 0; i < img.data.length; i += 4) {
+    const r = rnd();
+    if (r > 0.80) { img.data[i] = 255; img.data[i + 1] = 247; img.data[i + 2] = 222; }
+    else if (r < 0.25) { img.data[i] = 230; img.data[i + 1] = 178; img.data[i + 2] = 96; }
+    else { img.data[i] = 255; img.data[i + 1] = 224; img.data[i + 2] = 138; }
+    img.data[i + 3] = 255;
+  }
+  tctx.putImageData(img, 0, 0);
+  return goldGrainTile;
+}
+
+function setSize(W, H) {
+  canvas.width = bgCanvas.width = plate.width = glyphCanvas.width = W;
+  canvas.height = bgCanvas.height = plate.height = glyphCanvas.height = H;
+}
+
+function drawVectorRy(targetCtx, paths, cx, cy, scale, fillMode = 'dark_grain', rimCol = null) {
+  const W = targetCtx.canvas.width;
+  const H = targetCtx.canvas.height;
+  gctx.clearRect(0, 0, W, H);
+  gctx.save();
+  gctx.translate(cx, cy);
+  gctx.scale(scale, scale);
+  gctx.translate(-220, -220);
+  gctx.fillStyle = '#FFFFFF';
+  for (const d of paths) {
+    gctx.fill(new Path2D(d), 'nonzero');
+  }
+  gctx.restore();
+
+  gctx.save();
+  gctx.globalCompositeOperation = 'source-atop';
+  if (fillMode === 'thermal') {
+    globalThis.GrainShaders.renderField(bgCtx, W, H, 5, { seed: 11.4, time: 0.45, grainFps: 0 });
+    gctx.drawImage(bgCanvas, 0, 0);
+  } else {
+    const tile = fillMode === 'gold_grain' ? getGoldGrainTile() : getDarkGrainTile();
+    const pat = gctx.createPattern(tile, 'repeat');
+    if (pat.setTransform && typeof DOMMatrix !== 'undefined') {
+      const gs = Math.max(0.45, scale * 0.78);
+      pat.setTransform(new DOMMatrix().scale(gs));
+    }
+    gctx.fillStyle = pat;
+    gctx.fillRect(0, 0, W, H);
+  }
+  gctx.restore();
+
+  if (rimCol) {
+    // Draw outer contour outline FIRST underneath the filled glyph so path intersections never show internal lines
+    targetCtx.save();
+    targetCtx.translate(cx, cy);
+    targetCtx.scale(scale, scale);
+    targetCtx.translate(-220, -220);
+    targetCtx.strokeStyle = rimCol;
+    targetCtx.lineWidth = 4.6 / scale;
+    targetCtx.lineCap = 'round';
+    targetCtx.lineJoin = 'round';
+    for (const d of paths) {
+      targetCtx.stroke(new Path2D(d));
+    }
+    targetCtx.restore();
+  }
+
+  targetCtx.drawImage(glyphCanvas, 0, 0);
+}
+
+function cleanSineWave(targetCtx, x, y, w, strokeW, col, amp = 5.5, waveLen = 38, phase = 0) {
+  targetCtx.save();
+  targetCtx.strokeStyle = col;
+  targetCtx.lineWidth = strokeW;
+  targetCtx.lineCap = 'round';
+  targetCtx.lineJoin = 'round';
+  targetCtx.beginPath();
+  const steps = Math.max(48, Math.round(w / 4));
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps;
+    const px = x + u * w;
+    const env = Math.sin(Math.min(1, u * 8) * (Math.PI / 2)) * Math.sin(Math.min(1, (1 - u) * 8) * (Math.PI / 2));
+    const py = y + Math.sin((px / waveLen) * Math.PI * 2 + phase) * amp * env;
+    if (i === 0) targetCtx.moveTo(px, py);
+    else targetCtx.lineTo(px, py);
+  }
+  targetCtx.stroke();
+  targetCtx.restore();
+}
+
+function drawExtrudedText(targetCtx, str, x, y, opts = {}) {
+  const {
+    size = 166, depth = 34, dx = 1.45, dy = 1.65, rot = -0.032, scaleX = 1.0,
+    faceCol = '#FFF7E8', rimCol = 'rgba(255, 224, 138, 0.72)', tracking = '2px',
+    fontStr = null,
+  } = opts;
+
+  const font = fontStr || `400 ${size}px AntonLocal, sans-serif`;
+  targetCtx.save();
+  targetCtx.translate(x, y);
+  targetCtx.rotate(rot);
+  targetCtx.scale(scaleX, 1);
+  targetCtx.font = font;
+  targetCtx.textAlign = 'left';
+  targetCtx.textBaseline = 'middle';
+  if ('letterSpacing' in targetCtx) targetCtx.letterSpacing = tracking;
+
+  targetCtx.save();
+  targetCtx.shadowColor = 'rgba(0, 0, 0, 0.68)';
+  targetCtx.shadowBlur = 26;
+  targetCtx.shadowOffsetX = depth * dx + 6;
+  targetCtx.shadowOffsetY = depth * dy + 10;
+  targetCtx.fillStyle = '#090B15';
+  targetCtx.fillText(str, 0, 0);
+  targetCtx.restore();
+
+  for (let i = depth; i >= 1; i--) {
+    const f = i / depth;
+    const hue = 278 + (1 - f) * 116;
+    const hNorm = hue >= 360 ? hue - 360 : hue;
+    const sat = 70 + (1 - f) * 22;
+    const lit = 14 + Math.pow(1 - f, 1.15) * 44;
+    targetCtx.fillStyle = `hsl(${hNorm.toFixed(0)}, ${sat.toFixed(0)}%, ${lit.toFixed(0)}%)`;
+    targetCtx.fillText(str, i * dx, i * dy);
+  }
+
+  targetCtx.fillStyle = faceCol;
+  targetCtx.fillText(str, 0, 0);
+  targetCtx.strokeStyle = rimCol;
+  targetCtx.lineWidth = 2.0;
+  targetCtx.strokeText(str, 0, 0);
+  targetCtx.restore();
+}
+
+async function ensureFonts() {
+  await document.fonts.load('400 170px AntonLocal');
+  await document.fonts.load('900 160px ArchivoVar');
+  await document.fonts.load('700 24px ArchivoVar');
+  await document.fonts.ready;
+}
+
+window.RENDER_SUITE = async function (mode, paths, drawScale = 1.18) {
+  await ensureFonts();
+  const { slanted, flower, pill, text } = globalThis.M3;
+  const { renderField } = globalThis.GrainShaders;
+
+  if (mode === 'avatar_flower') {
+    setSize(1024, 1024);
+    renderField(bgCtx, 1024, 1024, 5, { seed: 11.4, time: 0.45, grainFps: 0 });
+    ctx.drawImage(bgCanvas, 0, 0);
+
+    pctx.clearRect(0, 0, 1024, 1024);
+    pctx.fillStyle = '#090B15';
+    pctx.fillRect(0, 0, 1024, 1024);
+    pctx.save();
+    pctx.globalCompositeOperation = 'destination-out';
+    flower(pctx, 512, 512, 376, 8, 22.5);
+    pctx.fillStyle = '#fff';
+    pctx.fill();
+    pctx.restore();
+    ctx.drawImage(plate, 0, 0);
+
+    ctx.save();
+    flower(ctx, 512, 512, 376, 8, 22.5);
+    ctx.strokeStyle = '#FFE08A';
+    ctx.lineWidth = 4.2;
+    ctx.stroke();
+    ctx.restore();
+
+    drawVectorRy(ctx, paths, 512, 514, drawScale, 'dark_grain');
+    return canvas.toDataURL('image/png').split(',')[1];
+  }
+
+  // Stamp variants WITHOUT the flower!
+  if (mode === 'stamp_dark_transparent') {
+    setSize(1024, 1024);
+    ctx.clearRect(0, 0, 1024, 1024);
+    drawVectorRy(ctx, paths, 512, 512, 1.95, 'dark_grain');
+    return canvas.toDataURL('image/png').split(',')[1];
+  }
+
+  if (mode === 'stamp_thermal_transparent') {
+    setSize(1024, 1024);
+    ctx.clearRect(0, 0, 1024, 1024);
+    drawVectorRy(ctx, paths, 512, 512, 1.95, 'thermal', 'rgba(255, 224, 138, 0.85)');
+    return canvas.toDataURL('image/png').split(',')[1];
+  }
+
+  if (mode === 'stamp_gold_transparent') {
+    setSize(1024, 1024);
+    ctx.clearRect(0, 0, 1024, 1024);
+    drawVectorRy(ctx, paths, 512, 512, 1.95, 'gold_grain');
+    return canvas.toDataURL('image/png').split(',')[1];
+  }
+
+  if (mode === 'stamp_on_dark_card') {
+    // Minimal dark avatar stamp directly on #090B15 — zero flower, only the thermal Ry stamp
+    setSize(1024, 1024);
+    ctx.fillStyle = '#090B15';
+    ctx.fillRect(0, 0, 1024, 1024);
+    drawVectorRy(ctx, paths, 512, 512, 1.62, 'thermal', 'rgba(255, 224, 138, 0.90)');
+    return canvas.toDataURL('image/png').split(',')[1];
+  }
+
+  // Shared balanced banner renderer inside arbitrary (safeX, safeY, safeW, safeH)
+  function renderBannerBox(W, H, safeX, safeY, safeW, safeH, fontStyle = 'anton') {
+    setSize(W, H);
+    renderField(bgCtx, W, H, 5, { seed: 11.4, time: 0.58, grainFps: 0 });
+    ctx.drawImage(bgCanvas, 0, 0);
+
+    if (H > 600) {
+      ctx.save();
+      const vig = ctx.createLinearGradient(0, 0, 0, H);
+      vig.addColorStop(0, 'rgba(8, 10, 18, 0.54)');
+      vig.addColorStop(0.32, 'rgba(8, 10, 18, 0.0)');
+      vig.addColorStop(0.68, 'rgba(8, 10, 18, 0.0)');
+      vig.addColorStop(1, 'rgba(8, 10, 18, 0.54)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+
+    pctx.clearRect(0, 0, W, H);
+    pctx.save();
+    slanted(pctx, safeX, safeY, safeW, safeH, 48, 36);
+    pctx.fillStyle = 'rgba(9, 11, 21, 0.94)';
+    pctx.fill();
+
+    const flowerX = safeX + safeW - 224;
+    const flowerY = safeY + safeH / 2;
+    pctx.globalCompositeOperation = 'destination-out';
+    flower(pctx, flowerX, flowerY, 158, 8, 22.5);
+    pctx.fillStyle = '#fff';
+    pctx.fill();
+    pctx.restore();
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.58)';
+    ctx.shadowBlur = 46;
+    ctx.shadowOffsetY = 20;
+    ctx.drawImage(plate, 0, 0);
+    ctx.restore();
+
+    ctx.save();
+    slanted(ctx, safeX, safeY, safeW, safeH, 48, 36);
+    ctx.strokeStyle = 'rgba(255,255,255,0.20)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    flower(ctx, flowerX, flowerY, 158, 8, 22.5);
+    ctx.strokeStyle = '#FFE08A';
+    ctx.lineWidth = 3.4;
+    ctx.stroke();
+    ctx.restore();
+
+    // Locked-in 04B_bold_2_hero glyph inside flower portal
+    drawVectorRy(ctx, paths, flowerX, flowerY + 2, 0.49, 'dark_grain');
+
+    // Left hero wordmark block proportioned tightly to eliminate blank center gaps
+    const isSocial = W === 1500;
+    const textX = safeX + (isSocial ? 74 : 88);
+    const titleY = safeY + (isSocial ? 146 : 142);
+    if (fontStyle === 'archivo') {
+      drawExtrudedText(ctx, 'RYTHAMO', textX, titleY, {
+        fontStr: `900 ${isSocial ? 112 : 128}px ArchivoVar, sans-serif`,
+        depth: isSocial ? 24 : 26,
+        dx: 1.25,
+        dy: 1.5,
+        rot: -0.026,
+        scaleX: 1.0,
+        tracking: '-2px',
+      });
+    } else {
+      drawExtrudedText(ctx, 'RYTHAMO', textX, titleY, {
+        fontStr: '400 166px AntonLocal, sans-serif',
+        depth: 30,
+        dx: 1.35,
+        dy: 1.55,
+        rot: -0.028,
+        scaleX: 1.04,
+        tracking: '4px',
+      });
+    }
+
+    // Crisp tapered warm amber sine wave anchored directly under RYTHAMO
+    const waveW = fontStyle === 'archivo' ? (isSocial ? 470 : 520) : 480;
+    cleanSineWave(ctx, textX + 4, safeY + (isSocial ? 250 : 246), waveW, 4.6, '#FFAE2B', 5.8, 40, 0.25);
+
+    // Clean horizontal baseline row: @Rythamo8055 pill + AI SYSTEMS · CODE · MOTION
+    const rowY = safeY + (isSocial ? 314 : 306);
+    ctx.save();
+    pill(ctx, textX + 4, rowY - 21, 228, 42, 'rgba(255,255,255,0.09)');
+    ctx.strokeStyle = 'rgba(255, 224, 138, 0.34)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    text(ctx, '@Rythamo8055', textX + 118, rowY + 1, {
+      font: '700 17px "JetBrains Mono", monospace',
+      fill: '#FFF7E8',
+      tracking: '0.8px',
+    });
+
+    text(ctx, 'AI SYSTEMS   ·   CODE   ·   MOTION', textX + 434, rowY + 1, {
+      font: '700 15px ArchivoVar, sans-serif',
+      fill: '#FFE08A',
+      tracking: '2.4px',
+    });
+    ctx.restore();
+  }
+
+  if (mode === 'yt_banner_anton') {
+    renderBannerBox(2560, 1440, 620, 532, 1320, 376, 'anton');
+    return canvas.toDataURL('image/png').split(',')[1];
+  }
+  if (mode === 'yt_banner_archivo') {
+    renderBannerBox(2560, 1440, 600, 532, 1360, 376, 'archivo');
+    return canvas.toDataURL('image/png').split(',')[1];
+  }
+  if (mode === 'social_banner_1500x500') {
+    renderBannerBox(1500, 500, 148, 52, 1204, 396, 'archivo');
+    return canvas.toDataURL('image/png').split(',')[1];
+  }
+  return '';
+};
+</script>
+</body>
+</html>

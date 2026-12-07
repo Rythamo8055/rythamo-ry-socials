@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rythamo YouTube Kit v2 — Tactile Static, Mezzotint, Refined Thermal</title>
+<style>
+  @font-face { font-family: 'AntonLocal'; src: url('../assets/Anton-Regular.ttf') format('truetype'); font-weight: 400; }
+  @font-face { font-family: 'ArchivoVar'; src: url('../assets/Archivo-Variable.ttf') format('truetype-variations'); font-weight: 100 900; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #090b12; display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<canvas id="c" width="2560" height="1440"></canvas>
+<script src="./lib/m3.js"></script>
+<script src="./lib/grain-shaders.js"></script>
+<script src="./lib/frosted-m3.js"></script>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const bgCanvas = document.createElement('canvas');
+const bgCtx = bgCanvas.getContext('2d');
+const plate = document.createElement('canvas');
+const pctx = plate.getContext('2d');
+
+function setSize(W, H) {
+  canvas.width = bgCanvas.width = plate.width = W;
+  canvas.height = bgCanvas.height = plate.height = H;
+}
+
+function cleanSineWave(targetCtx, x, y, w, strokeW, col, amp = 5.5, waveLen = 38, phase = 0) {
+  targetCtx.save();
+  targetCtx.strokeStyle = col;
+  targetCtx.lineWidth = strokeW;
+  targetCtx.lineCap = 'round';
+  targetCtx.lineJoin = 'round';
+  targetCtx.beginPath();
+  const steps = Math.max(48, Math.round(w / 4));
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps;
+    const px = x + u * w;
+    const env = Math.sin(Math.min(1, u * 8) * (Math.PI / 2)) * Math.sin(Math.min(1, (1 - u) * 8) * (Math.PI / 2));
+    const py = y + Math.sin((px / waveLen) * Math.PI * 2 + phase) * amp * env;
+    if (i === 0) targetCtx.moveTo(px, py);
+    else targetCtx.lineTo(px, py);
+  }
+  targetCtx.stroke();
+  targetCtx.restore();
+}
+
+/** Smooth 3D extruded headline parameterized by a start/end hue ramp so every palette feels cohesive. */
+function drawExtrudedText(targetCtx, str, x, y, opts = {}) {
+  const {
+    size = 152,
+    depth = 34,
+    dx = 1.45,
+    dy = 1.65,
+    rot = -0.036,
+    scaleX = 0.94,
+    faceCol = '#FFF7E8',
+    rimCol = 'rgba(255, 224, 138, 0.72)',
+    hueStart = 278,
+    hueEnd = 394,
+    satBase = 72,
+    litStart = 14,
+    litEnd = 58,
+    tracking = '-3px',
+    align = 'left',
+  } = opts;
+
+  targetCtx.save();
+  targetCtx.translate(x, y);
+  targetCtx.rotate(rot);
+  targetCtx.scale(scaleX, 1);
+  targetCtx.font = `400 ${size}px AntonLocal, sans-serif`;
+  targetCtx.textAlign = align;
+  targetCtx.textBaseline = 'middle';
+  if ('letterSpacing' in targetCtx) targetCtx.letterSpacing = tracking;
+
+  targetCtx.save();
+  targetCtx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+  targetCtx.shadowBlur = 24;
+  targetCtx.shadowOffsetX = depth * dx + 6;
+  targetCtx.shadowOffsetY = depth * dy + 10;
+  targetCtx.fillStyle = '#090B15';
+  targetCtx.fillText(str, 0, 0);
+  targetCtx.restore();
+
+  for (let i = depth; i >= 1; i--) {
+    const f = i / depth;
+    const rawH = hueStart + (1 - f) * (hueEnd - hueStart);
+    const h = ((rawH % 360) + 360) % 360;
+    const sat = satBase + (1 - f) * 18;
+    const lit = litStart + Math.pow(1 - f, 1.15) * (litEnd - litStart);
+    targetCtx.fillStyle = `hsl(${h.toFixed(0)}, ${sat.toFixed(0)}%, ${lit.toFixed(0)}%)`;
+    targetCtx.fillText(str, i * dx, i * dy);
+  }
+
+  targetCtx.fillStyle = faceCol;
+  targetCtx.fillText(str, 0, 0);
+
+  if (rimCol) {
+    targetCtx.strokeStyle = rimCol;
+    targetCtx.lineWidth = 2.2;
+    targetCtx.strokeText(str, 0, 0);
+  }
+  targetCtx.restore();
+}
+
+/** Clean signature bold Archivo 'R' (the refined original glyph Vishnu liked). */
+function drawCleanR(targetCtx, cx, cy, size, fillCol = '#090B15', strokeCol = null) {
+  targetCtx.save();
+  targetCtx.font = `900 ${size}px ArchivoVar, sans-serif`;
+  targetCtx.textAlign = 'center';
+  targetCtx.textBaseline = 'middle';
+  if ('letterSpacing' in targetCtx) targetCtx.letterSpacing = '-2px';
+  targetCtx.fillStyle = fillCol;
+  targetCtx.fillText('R', cx, cy + size * 0.055);
+  if (strokeCol) {
+    targetCtx.strokeStyle = strokeCol;
+    targetCtx.lineWidth = 2;
+    targetCtx.strokeText('R', cx, cy + size * 0.055);
+  }
+  targetCtx.restore();
+}
+
+const EDITIONS = {
+  // =========================================================================
+  // Y1: TACTILE STATIC (Acid Lime + Glacier Cyan + Obsidian Tri-X Halation)
+  // =========================================================================
+  Y1_avatar() {
+    const W = 1024, H = 1024;
+    setSize(W, H);
+    const { flower } = globalThis.M3;
+
+    // Mode 2: Acid Halation Tri-X liquid caustics
+    globalThis.GrainShaders.renderField(bgCtx, W, H, 2, { seed: 7.94, time: 0.45, grainFps: 0 });
+    ctx.drawImage(bgCanvas, 0, 0);
+
+    // Moody obsidian outer surround framing glowing chartreuse/cyan M3.flower window
+    pctx.clearRect(0, 0, W, H);
+    pctx.fillStyle = '#070C09';
+    pctx.fillRect(0, 0, W, H);
+    pctx.save();
+    pctx.globalCompositeOperation = 'destination-out';
+    flower(pctx, W / 2, H / 2, 376, 8, 22.5);
+    pctx.fillStyle = '#fff';
+    pctx.fill();
+    pctx.restore();
+    ctx.drawImage(plate, 0, 0);
+
+    ctx.save();
+    flower(ctx, W / 2, H / 2, 376, 8, 22.5);
+    ctx.strokeStyle = '#D6FF3F';
+    ctx.lineWidth = 4.2;
+    ctx.stroke();
+    ctx.restore();
+
+    // Subtle dark pill/halftone backing glow so dark 'R' stays crisp even over bright lime caustic peak
+    drawCleanR(ctx, W / 2, H / 2, 256, '#070C09', 'rgba(255,255,255,0.22)');
+  },
+
+  Y1_banner() {
+    const W = 2560, H = 1440;
+    setSize(W, H);
+    const { slanted, flower, wavyBar, pill, text } = globalThis.M3;
+
+    // Acid halation backdrop with subtle harmonic ripples visible in desktop/TV periphery
+    globalThis.GrainShaders.renderField(bgCtx, W, H, 2, { seed: 7.94, time: 0.65, grainFps: 0 });
+    cleanSineWave(bgCtx, 0, 680, W, 5, 'rgba(214,255,63,0.28)', 14, 78, 0.0);
+    cleanSineWave(bgCtx, 0, 725, W, 4, 'rgba(36,230,255,0.28)', 12, 68, 1.4);
+    ctx.drawImage(bgCanvas, 0, 0);
+
+    ctx.save();
+    const vig = ctx.createLinearGradient(0, 0, 0, H);
+    vig.addColorStop(0, 'rgba(6, 10, 8, 0.56)');
+    vig.addColorStop(0.32, 'rgba(6, 10, 8, 0.0)');
+    vig.addColorStop(0.68, 'rgba(6, 10, 8, 0.0)');
+    vig.addColorStop(1, 'rgba(6, 10, 8, 0.56)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+
+    // Safe-zone M3.slanted plate [535..2025, 522..918] with smoked M3.flower portal
+    pctx.clearRect(0, 0, W, H);
+    pctx.save();
+    slanted(pctx, 535, 522, 1490, 396, 48, 36);
+    pctx.fillStyle = 'rgba(7, 12, 9, 0.92)';
+    pctx.fill();
+
+    pctx.globalCompositeOperation = 'destination-out';
+    flower(pctx, 1785, 720, 156, 8, 22.5);
+    pctx.fillStyle = '#fff';
+    pctx.fill();
+    pctx.restore();
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.60)';
+    ctx.shadowBlur = 48;
+    ctx.shadowOffsetY = 20;
+    ctx.drawImage(plate, 0, 0);
+    ctx.restore();
+
+    ctx.save();
+    slanted(ctx, 535, 522, 1490, 396, 48, 36);
+    ctx.strokeStyle = 'rgba(214,255,63,0.28)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    flower(ctx, 1785, 720, 156, 8, 22.5);
+    ctx.strokeStyle = '#D6FF3F';
+    ctx.lineWidth = 3.6;
+    ctx.stroke();
+    ctx.restore();
+
+    drawCleanR(ctx, 1785, 720, 118, '#070C09');
+
+    // Extruded RYTHAMO shaded deep forest -> glacier cyan -> acid lime/cream
+    drawExtrudedText(ctx, 'RYTHAMO', 630, 658, {
+      size: 152,
+      depth: 32,
+      dx: 1.45,
+      dy: 1.65,
+      rot: -0.036,
+      scaleX: 0.95,
+      faceCol: '#F7FFE8',
+      rimCol: 'rgba(214, 255, 63, 0.78)',
+      hueStart: 196,
+      hueEnd: 82,
+      satBase: 76,
+      litStart: 12,
+      litEnd: 54,
+      tracking: '-3px',
+    });
+
+    cleanSineWave(ctx, 636, 768, 340, 4.4, '#24E6FF', 5.8, 38, 0.25);
+
+    text(ctx, 'AI SYSTEMS  ·  CODE  ·  MOTION', 636, 818, {
+      font: '700 16px "JetBrains Mono", monospace',
+      fill: '#D6FF3F',
+      align: 'left',
+      tracking: '2px',
+    });
+
+    ctx.save();
+    pill(ctx, 636, 846, 268, 38, 'rgba(36,230,255,0.12)');
+    text(ctx, '@Rythamo8055', 770, 870, {
+      font: '700 14px "JetBrains Mono", monospace',
+      fill: '#FFFFFF',
+      tracking: '1px',
+    });
+    ctx.restore();
+  },
+
+  // =========================================================================
+  // Y2: MEZZOTINT ARCH TUNNEL (Pointillist Stipple Violet + Solar Amber Gold)
+  // =========================================================================
+  Y2_avatar() {
+    const W = 1024, H = 1024;
+    setSize(W, H);
+    const { flower, arch } = globalThis.M3;
+
+    // Mode 4: Dual-rotated Mezzotint pointillist stipple field
+    globalThis.GrainShaders.renderField(bgCtx, W, H, 4, { seed: 9.05, time: 0.3, grainFps: 0 });
+    ctx.drawImage(bgCanvas, 0, 0);
+
+    // Rich deep ultraviolet plum frame opening cleanly onto glowing bone/amber M3.flower
+    pctx.clearRect(0, 0, W, H);
+    pctx.fillStyle = '#110722';
+    pctx.fillRect(0, 0, W, H);
+    pctx.save();
+    pctx.globalCompositeOperation = 'destination-out';
+    flower(pctx, W / 2, H / 2, 376, 8, 22.5);
+    pctx.fillStyle = '#fff';
+    pctx.fill();
+    pctx.restore();
+    ctx.drawImage(plate, 0, 0);
+
+    // Outer subtle arch corner ticks / double rim
+    ctx.save();
+    flower(ctx, W / 2, H / 2, 376, 8, 22.5);
+    ctx.strokeStyle = '#FFE9A3';
+    ctx.lineWidth = 4.2;
+    ctx.stroke();
+    ctx.restore();
+
+    drawCleanR(ctx, W / 2, H / 2, 256, '#110722');
+  },
+
+  Y2_banner() {
+    const W = 2560, H = 1440;
+    setSize(W, H);
+    const { slanted, flower, arch, pill, text } = globalThis.M3;
+
+    globalThis.GrainShaders.renderField(bgCtx, W, H, 4, { seed: 9.05, time: 0.4, grainFps: 0 });
+    ctx.drawImage(bgCanvas, 0, 0);
+
+    // Telescopic arch echoes radiating outward around safe zone (visible on TV & Desktop wings!)
+    [1.0, 1.18, 1.38].forEach((sc, i) => {
+      const aw = 1520 * sc, ah = 430 * sc;
+      ctx.save();
+      arch(ctx, (W - aw) / 2, (H - ah) / 2, aw, ah, 42);
+      ctx.strokeStyle = i === 0 ? 'rgba(255,233,163,0.34)' : 'rgba(155,123,255,0.22)';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    pctx.clearRect(0, 0, W, H);
+    pctx.save();
+    slanted(pctx, 535, 522, 1490, 396, 48, 36);
+    pctx.fillStyle = 'rgba(17, 7, 34, 0.93)';
+    pctx.fill();
+
+    pctx.globalCompositeOperation = 'destination-out';
+    flower(pctx, 1785, 720, 156, 8, 22.5);
+    pctx.fillStyle = '#fff';
+    pctx.fill();
+    pctx.restore();
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(8, 3, 18, 0.62)';
+    ctx.shadowBlur = 48;
+    ctx.shadowOffsetY = 20;
+    ctx.drawImage(plate, 0, 0);
+    ctx.restore();
+
+    ctx.save();
+    slanted(ctx, 535, 522, 1490, 396, 48, 36);
+    ctx.strokeStyle = 'rgba(255, 233, 163, 0.28)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    flower(ctx, 1785, 720, 156, 8, 22.5);
+    ctx.strokeStyle = '#FFE9A3';
+    ctx.lineWidth = 3.6;
+    ctx.stroke();
+    ctx.restore();
+
+    drawCleanR(ctx, 1785, 720, 118, '#110722');
+
+    // Extruded RYTHAMO shaded deep indigo -> violet-magenta -> solar amber cream
+    drawExtrudedText(ctx, 'RYTHAMO', 630, 658, {
+      size: 152,
+      depth: 32,
+      dx: 1.45,
+      dy: 1.65,
+      rot: -0.036,
+      scaleX: 0.95,
+      faceCol: '#FFF8EB',
+      rimCol: 'rgba(255, 233, 163, 0.80)',
+      hueStart: 266,
+      hueEnd: 398,
+      satBase: 72,
+      litStart: 16,
+      litEnd: 58,
+      tracking: '-3px',
+    });
+
+    cleanSineWave(ctx, 636, 768, 340, 4.4, '#9B7BFF', 5.8, 38, 0.25);
+
+    text(ctx, 'AI SYSTEMS  ·  CODE  ·  MOTION', 636, 818, {
+      font: '700 16px "JetBrains Mono", monospace',
+      fill: '#FFE9A3',
+      align: 'left',
+      tracking: '2px',
+    });
+
+    ctx.save();
+    pill(ctx, 636, 846, 268, 38, 'rgba(155, 123, 255, 0.16)');
+    text(ctx, '@Rythamo8055', 770, 870, {
+      font: '700 14px "JetBrains Mono", monospace',
+      fill: '#FFFFFF',
+      tracking: '1px',
+    });
+    ctx.restore();
+  },
+
+  // =========================================================================
+  // Y3: REFINED THERMAL NOIR (Original Option D Scaled & Polished for YouTube)
+  // =========================================================================
+  Y3_avatar() {
+    const W = 1024, H = 1024;
+    setSize(W, H);
+    const { flower } = globalThis.M3;
+
+    globalThis.GrainShaders.renderField(bgCtx, W, H, 5, { seed: 11.4, time: 0.45, grainFps: 0 });
+    ctx.drawImage(bgCanvas, 0, 0);
+
+    pctx.clearRect(0, 0, W, H);
+    pctx.fillStyle = '#090B15';
+    pctx.fillRect(0, 0, W, H);
+    pctx.save();
+    pctx.globalCompositeOperation = 'destination-out';
+    flower(pctx, W / 2, H / 2, 376, 8, 22.5);
+    pctx.fillStyle = '#fff';
+    pctx.fill();
+    pctx.restore();
+    ctx.drawImage(plate, 0, 0);
+
+    ctx.save();
+    flower(ctx, W / 2, H / 2, 376, 8, 22.5);
+    ctx.strokeStyle = '#FFE08A';
+    ctx.lineWidth = 4.2;
+    ctx.stroke();
+    ctx.restore();
+
+    drawCleanR(ctx, W / 2, H / 2, 256, '#090B15');
+  },
+
+  Y3_banner() {
+    const W = 2560, H = 1440;
+    setSize(W, H);
+    const { slanted, flower, pill, text } = globalThis.M3;
+
+    globalThis.GrainShaders.renderField(bgCtx, W, H, 5, { seed: 11.4, time: 0.6, grainFps: 0 });
+    ctx.drawImage(bgCanvas, 0, 0);
+
+    ctx.save();
+    const vig = ctx.createLinearGradient(0, 0, 0, H);
+    vig.addColorStop(0, 'rgba(8, 10, 18, 0.52)');
+    vig.addColorStop(0.32, 'rgba(8, 10, 18, 0.0)');
+    vig.addColorStop(0.68, 'rgba(8, 10, 18, 0.0)');
+    vig.addColorStop(1, 'rgba(8, 10, 18, 0.52)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+
+    pctx.clearRect(0, 0, W, H);
+    pctx.save();
+    slanted(pctx, 535, 522, 1490, 396, 48, 36);
+    pctx.fillStyle = 'rgba(9, 11, 21, 0.94)';
+    pctx.fill();
+
+    pctx.globalCompositeOperation = 'destination-out';
+    flower(pctx, 1785, 720, 156, 8, 22.5);
+    pctx.fillStyle = '#fff';
+    pctx.fill();
+    pctx.restore();
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.58)';
+    ctx.shadowBlur = 46;
+    ctx.shadowOffsetY = 20;
+    ctx.drawImage(plate, 0, 0);
+    ctx.restore();
+
+    ctx.save();
+    slanted(ctx, 535, 522, 1490, 396, 48, 36);
+    ctx.strokeStyle = 'rgba(255,255,255,0.20)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    flower(ctx, 1785, 720, 156, 8, 22.5);
+    ctx.strokeStyle = '#FFE08A';
+    ctx.lineWidth = 3.6;
+    ctx.stroke();
+    ctx.restore();
+
+    drawCleanR(ctx, 1785, 720, 118, '#090B15');
+
+    drawExtrudedText(ctx, 'RYTHAMO', 630, 658, {
+      size: 152,
+      depth: 32,
+      dx: 1.45,
+      dy: 1.65,
+      rot: -0.036,
+      scaleX: 0.95,
+      faceCol: '#FFF7E8',
+      rimCol: 'rgba(255, 224, 138, 0.72)',
+      hueStart: 278,
+      hueEnd: 394,
+      tracking: '-3px',
+    });
+
+    cleanSineWave(ctx, 636, 768, 340, 4.4, '#FFAE2B', 5.8, 38, 0.25);
+
+    text(ctx, 'AI SYSTEMS  ·  CODE  ·  MOTION', 636, 818, {
+      font: '700 16px "JetBrains Mono", monospace',
+      fill: '#FFE08A',
+      align: 'left',
+      tracking: '2px',
+    });
+
+    ctx.save();
+    pill(ctx, 636, 846, 268, 38, 'rgba(255,255,255,0.10)');
+    text(ctx, '@Rythamo8055', 770, 870, {
+      font: '700 14px "JetBrains Mono", monospace',
+      fill: '#FFFFFF',
+      tracking: '1px',
+    });
+    ctx.restore();
+  },
+};
+
+window.RENDER_ITEM = async function (key) {
+  await document.fonts.ready;
+  EDITIONS[key]();
+  return canvas.toDataURL('image/png').split(',')[1];
+};
+
+window.RENDER_ITEM('Y1_banner');
+</script>
+</body>
+</html>

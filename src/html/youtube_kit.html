@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rythamo — YouTube Channel Branding Kit (Thermal M3 × 3D)</title>
+<style>
+  @font-face { font-family: 'AntonLocal'; src: url('../assets/Anton-Regular.ttf') format('truetype'); font-weight: 400; }
+  @font-face { font-family: 'ArchivoVar'; src: url('../assets/Archivo-Variable.ttf') format('truetype-variations'); font-weight: 100 900; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #090b15; display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<canvas id="c" width="2560" height="1440"></canvas>
+<script src="./lib/m3.js"></script>
+<script src="./lib/grain-shaders.js"></script>
+<script src="./lib/frosted-m3.js"></script>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const bgCanvas = document.createElement('canvas');
+const bgCtx = bgCanvas.getContext('2d');
+const plate = document.createElement('canvas');
+const pctx = plate.getContext('2d');
+
+function setSize(W, H) {
+  canvas.width = bgCanvas.width = plate.width = W;
+  canvas.height = bgCanvas.height = plate.height = H;
+}
+
+function cleanSineWave(targetCtx, x, y, w, strokeW, col, amp = 5.5, waveLen = 38, phase = 0) {
+  targetCtx.save();
+  targetCtx.strokeStyle = col;
+  targetCtx.lineWidth = strokeW;
+  targetCtx.lineCap = 'round';
+  targetCtx.lineJoin = 'round';
+  targetCtx.beginPath();
+  const steps = Math.max(48, Math.round(w / 4));
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps;
+    const px = x + u * w;
+    const env = Math.sin(Math.min(1, u * 8) * (Math.PI / 2)) * Math.sin(Math.min(1, (1 - u) * 8) * (Math.PI / 2));
+    const py = y + Math.sin((px / waveLen) * Math.PI * 2 + phase) * amp * env;
+    if (i === 0) targetCtx.moveTo(px, py);
+    else targetCtx.lineTo(px, py);
+  }
+  targetCtx.stroke();
+  targetCtx.restore();
+}
+
+function drawExtrudedText(targetCtx, str, x, y, opts = {}) {
+  const {
+    size = 148,
+    depth = 34,
+    dx = 1.45,
+    dy = 1.65,
+    rot = -0.036,
+    scaleX = 0.94,
+    faceCol = '#FFF7E8',
+    rimCol = 'rgba(255, 224, 138, 0.72)',
+    tracking = '-3px',
+    align = 'left',
+  } = opts;
+
+  targetCtx.save();
+  targetCtx.translate(x, y);
+  targetCtx.rotate(rot);
+  targetCtx.scale(scaleX, 1);
+  targetCtx.font = `400 ${size}px AntonLocal, sans-serif`;
+  targetCtx.textAlign = align;
+  targetCtx.textBaseline = 'middle';
+  if ('letterSpacing' in targetCtx) targetCtx.letterSpacing = tracking;
+
+  targetCtx.save();
+  targetCtx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+  targetCtx.shadowBlur = 24;
+  targetCtx.shadowOffsetX = depth * dx + 6;
+  targetCtx.shadowOffsetY = depth * dy + 10;
+  targetCtx.fillStyle = '#090B15';
+  targetCtx.fillText(str, 0, 0);
+  targetCtx.restore();
+
+  for (let i = depth; i >= 1; i--) {
+    const f = i / depth;
+    const hue = 278 + (1 - f) * 116;
+    const hNorm = hue >= 360 ? hue - 360 : hue;
+    const sat = 68 + (1 - f) * 24;
+    const lit = 14 + Math.pow(1 - f, 1.15) * 44;
+    targetCtx.fillStyle = `hsl(${hNorm.toFixed(0)}, ${sat.toFixed(0)}%, ${lit.toFixed(0)}%)`;
+    targetCtx.fillText(str, i * dx, i * dy);
+  }
+
+  targetCtx.fillStyle = faceCol;
+  targetCtx.fillText(str, 0, 0);
+
+  if (rimCol) {
+    targetCtx.strokeStyle = rimCol;
+    targetCtx.lineWidth = 2.2;
+    targetCtx.strokeText(str, 0, 0);
+  }
+  targetCtx.restore();
+}
+
+/** Custom sculpted geometric 'R' emblem built from crisp vector strokes + stencil air-gap + pulse dot. */
+function drawSculptedR(targetCtx, cx, cy, scale = 1.0, col = '#090B15', dotCol = '#FF2E7E', shadow = false) {
+  targetCtx.save();
+  targetCtx.translate(cx, cy);
+  targetCtx.scale(scale, scale);
+
+  if (shadow) {
+    targetCtx.shadowColor = 'rgba(0,0,0,0.36)';
+    targetCtx.shadowBlur = 18;
+    targetCtx.shadowOffsetY = 8;
+  }
+
+  targetCtx.fillStyle = col;
+  // 1. Rounded vertical stem bar (sleek chamfered pill spine)
+  const rx = -84, ry = -112, rw = 48, rh = 224, rr = 16;
+  targetCtx.beginPath();
+  targetCtx.moveTo(rx + rr, ry);
+  targetCtx.lineTo(rx + rw - rr, ry);
+  targetCtx.quadraticCurveTo(rx + rw, ry, rx + rw, ry + rr);
+  targetCtx.lineTo(rx + rw, ry + rh - rr);
+  targetCtx.quadraticCurveTo(rx + rw, ry + rh, rx + rw - rr, ry + rh);
+  targetCtx.lineTo(rx + rr, ry + rh);
+  targetCtx.quadraticCurveTo(rx, ry + rh, rx, ry + rh - rr);
+  targetCtx.lineTo(rx, ry + rr);
+  targetCtx.quadraticCurveTo(rx, ry, rx + rr, ry);
+  targetCtx.closePath();
+  targetCtx.fill();
+
+  // 2. Sculpted upper bowl (separated by subtle 12px stencil micro-gap!)
+  targetCtx.beginPath();
+  targetCtx.moveTo(-22, -112);
+  targetCtx.lineTo(28, -112);
+  targetCtx.bezierCurveTo(96, -112, 108, -12, 28, -12);
+  targetCtx.lineTo(-22, -12);
+  targetCtx.lineTo(-22, -52);
+  targetCtx.lineTo(24, -52);
+  targetCtx.bezierCurveTo(56, -52, 56, -74, 24, -74);
+  targetCtx.lineTo(-22, -74);
+  targetCtx.closePath();
+  targetCtx.fill();
+
+  // 3. Forward-thrust angled M3 diagonal leg (bold chamfered kick)
+  targetCtx.beginPath();
+  targetCtx.moveTo(-12, 4);
+  targetCtx.lineTo(42, 4);
+  targetCtx.lineTo(98, 112);
+  targetCtx.lineTo(40, 112);
+  targetCtx.closePath();
+  targetCtx.fill();
+
+  // 4. Optional signature M3 dot nestling cleanly at inner crook or lower-left
+  if (dotCol) {
+    targetCtx.beginPath();
+    targetCtx.arc(-4, -63, 13, 0, Math.PI * 2);
+    targetCtx.fillStyle = dotCol;
+    targetCtx.fill();
+  }
+  targetCtx.restore();
+}
+
+function renderFlowerBase(W, H, radius = 376, seed = 11.4) {
+  const { flower } = globalThis.M3;
+  globalThis.GrainShaders.renderField(bgCtx, W, H, 5, { seed, time: 0.45, grainFps: 0 });
+  ctx.drawImage(bgCanvas, 0, 0);
+
+  pctx.clearRect(0, 0, W, H);
+  pctx.fillStyle = '#090B15';
+  pctx.fillRect(0, 0, W, H);
+  pctx.save();
+  pctx.globalCompositeOperation = 'destination-out';
+  flower(pctx, W / 2, H / 2, radius, 8, 22.5);
+  pctx.fillStyle = '#fff';
+  pctx.fill();
+  pctx.restore();
+  ctx.drawImage(plate, 0, 0);
+
+  ctx.save();
+  flower(ctx, W / 2, H / 2, radius, 8, 22.5);
+  ctx.strokeStyle = '#FFE08A';
+  ctx.lineWidth = 4.2;
+  ctx.stroke();
+  ctx.restore();
+}
+
+const ITEMS = {
+  // IDEA 1: 3D Extruded Kinetic 'R' inside glowing M3.flower (direct sibling to RYTHAMO slab!)
+  R1_extruded() {
+    const W = 1024, H = 1024;
+    setSize(W, H);
+    renderFlowerBase(W, H, 376);
+    drawExtrudedText(ctx, 'R', W / 2 - 14, H / 2 - 4, {
+      size: 325,
+      depth: 26,
+      dx: 1.5,
+      dy: 1.7,
+      rot: -0.055,
+      scaleX: 0.96,
+      faceCol: '#090B15',
+      rimCol: 'rgba(255, 224, 138, 0.85)',
+      align: 'center',
+    });
+  },
+
+  // IDEA 2: Custom Vector Geometric Stencil 'R' (pill spine + stencil split bowl + angled kick + radiant core dot)
+  R2_geometric() {
+    const W = 1024, H = 1024;
+    setSize(W, H);
+    renderFlowerBase(W, H, 376);
+    drawSculptedR(ctx, W / 2 - 4, H / 2, 1.38, '#090B15', '#FF2E7E', true);
+  },
+
+  // IDEA 3: Inverted — Warm Thermal Canvas with Obsidian Flower Seal & Knockout Illuminated 3D 'R'
+  R3_knockout() {
+    const W = 1024, H = 1024;
+    setSize(W, H);
+    const { flower } = globalThis.M3;
+    globalThis.GrainShaders.renderField(bgCtx, W, H, 5, { seed: 11.4, time: 0.45, grainFps: 0 });
+    ctx.drawImage(bgCanvas, 0, 0);
+
+    // Subtle dark outer vignette frame so circular YouTube avatar pops
+    const rad = ctx.createRadialGradient(W / 2, H / 2, 220, W / 2, H / 2, 540);
+    rad.addColorStop(0, 'rgba(9,11,21,0.0)');
+    rad.addColorStop(1, 'rgba(9,11,21,0.68)');
+    ctx.fillStyle = rad;
+    ctx.fillRect(0, 0, W, H);
+
+    pctx.clearRect(0, 0, W, H);
+    pctx.save();
+    flower(pctx, W / 2, H / 2, 375, 8, 22.5);
+    pctx.fillStyle = '#090B15';
+    pctx.fill();
+
+    // Punch sculpted custom R through the dark flower medal so blazing thermal grain glows inside the letterform!
+    pctx.globalCompositeOperation = 'destination-out';
+    drawSculptedR(pctx, W / 2 - 4, H / 2, 1.48, '#fff', null, false);
+    pctx.restore();
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.55)';
+    ctx.shadowBlur = 44;
+    ctx.shadowOffsetY = 18;
+    ctx.drawImage(plate, 0, 0);
+    ctx.restore();
+
+    ctx.save();
+    flower(ctx, W / 2, H / 2, 375, 8, 22.5);
+    ctx.strokeStyle = '#FFE08A';
+    ctx.lineWidth = 4.2;
+    ctx.stroke();
+    ctx.restore();
+  },
+
+  // IDEA 4: Dual-Flower Frosted Prism + Sliced Chromatic Architectural 'R'
+  R4_frosted_prism() {
+    const W = 1024, H = 1024;
+    setSize(W, H);
+    const { flower } = globalThis.M3;
+    renderFlowerBase(W, H, 376);
+
+    // Subtle rotated frosted ghost petal echo inside the main flower cutout
+    const blurBg = globalThis.FrostedM3.makeBlurSurface(bgCanvas, W, H, 10, 1.3);
+    globalThis.FrostedM3.drawFrostedShape(ctx, blurBg, W, H, (c) => flower(c, W / 2, H / 2, 275, 8, 45), {
+      tint: 'rgba(255,255,255,0.16)',
+      rimStart: 'rgba(255,255,255,0.75)',
+      rimEnd: 'rgba(255,255,255,0.12)',
+      rimWidth: 2,
+      shadowBlur: 24,
+      shadowDy: 10,
+      grainAlpha: 0.22,
+    });
+
+    // Clean chromatic triple-pass sculpted R (amber + magenta offset echo behind ink R)
+    drawSculptedR(ctx, W / 2 + 6, H / 2 + 8, 1.24, 'rgba(255, 46, 126, 0.55)', null, false);
+    drawSculptedR(ctx, W / 2 - 10, H / 2 - 6, 1.24, 'rgba(255, 224, 138, 0.75)', null, false);
+    drawSculptedR(ctx, W / 2 - 4, H / 2, 1.24, '#090B15', '#FFAE2B', false);
+  },
+
+  // =========================================================================
+  // YOUTUBE 2560 x 1440 CHANNEL BANNER (Safe-Area Framed: 1546 x 423 center!)
+  // Safe Zone coords: X [507 .. 2053], Y [508 .. 932]
+  // Desktop Strip: X [0 .. 2560], Y [508 .. 932]
+  // TV Full Frame: 2560 x 1440
+  // =========================================================================
+  youtube_banner() {
+    const W = 2560, H = 1440;
+    setSize(W, H);
+    const { slanted, flower, pill, text } = globalThis.M3;
+
+    // 1. Full 2560x1440 infrared brushed background for lush Smart-TV full bleed
+    globalThis.GrainShaders.renderField(bgCtx, W, H, 5, { seed: 11.4, time: 0.6, grainFps: 0 });
+    ctx.drawImage(bgCanvas, 0, 0);
+
+    // Subtle dark editorial matte top/bottom bands on TV outer frame so focal band stays anchored
+    ctx.save();
+    const tvVignette = ctx.createLinearGradient(0, 0, 0, H);
+    tvVignette.addColorStop(0, 'rgba(8, 10, 18, 0.52)');
+    tvVignette.addColorStop(0.32, 'rgba(8, 10, 18, 0.0)');
+    tvVignette.addColorStop(0.68, 'rgba(8, 10, 18, 0.0)');
+    tvVignette.addColorStop(1, 'rgba(8, 10, 18, 0.52)');
+    ctx.fillStyle = tvVignette;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+
+    // Subtle ambient M3.flower wireframe echoes in TV outer zones (left/right desktop overflow too!)
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 224, 138, 0.16)';
+    ctx.lineWidth = 2.5;
+    flower(ctx, 250, 720, 145, 8, 12);
+    ctx.stroke();
+    flower(ctx, 2310, 720, 145, 8, 34);
+    ctx.stroke();
+    ctx.restore();
+
+    // 2. CORE MOBILE SAFE AREA [X: 525..2035 (w=1510), Y: 522..918 (h=396)]
+    pctx.clearRect(0, 0, W, H);
+    pctx.save();
+    slanted(pctx, 535, 522, 1490, 396, 48, 36);
+    pctx.fillStyle = 'rgba(9, 11, 21, 0.94)';
+    pctx.fill();
+
+    // Cut M3.flower optical portal inside safe zone right half (cx=1790, cy=720, r=156)
+    pctx.globalCompositeOperation = 'destination-out';
+    flower(pctx, 1785, 720, 156, 8, 22.5);
+    pctx.fillStyle = '#fff';
+    pctx.fill();
+    pctx.restore();
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.58)';
+    ctx.shadowBlur = 46;
+    ctx.shadowOffsetY = 20;
+    ctx.drawImage(plate, 0, 0);
+    ctx.restore();
+
+    ctx.save();
+    slanted(ctx, 535, 522, 1490, 396, 48, 36);
+    ctx.strokeStyle = 'rgba(255,255,255,0.20)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    flower(ctx, 1785, 720, 156, 8, 22.5);
+    ctx.strokeStyle = '#FFE08A';
+    ctx.lineWidth = 3.6;
+    ctx.stroke();
+    ctx.restore();
+
+    // Matching Sculpted Custom 'R' inside the flower portal (ties seamlessly to avatar!)
+    drawSculptedR(ctx, 1783, 720, 0.56, '#090B15', '#FF2E7E', false);
+
+    // 3D Extruded 'RYTHAMO' inside mobile-safe zone [625..1520]
+    drawExtrudedText(ctx, 'RYTHAMO', 630, 658, {
+      size: 152,
+      depth: 32,
+      dx: 1.45,
+      dy: 1.65,
+      rot: -0.036,
+      scaleX: 0.95,
+      faceCol: '#FFF7E8',
+      rimCol: 'rgba(255, 224, 138, 0.72)',
+      tracking: '-3px',
+    });
+
+    cleanSineWave(ctx, 636, 768, 340, 4.4, '#FFAE2B', 5.8, 38, 0.25);
+
+    text(ctx, 'AI SYSTEMS  ·  CODE  ·  MOTION EXPERIMENTS', 636, 818, {
+      font: '700 16px "JetBrains Mono", monospace',
+      fill: '#FFE08A',
+      align: 'left',
+      tracking: '1.8px',
+    });
+
+    ctx.save();
+    pill(ctx, 636, 846, 268, 38, 'rgba(255,255,255,0.10)');
+    text(ctx, '@Rythamo8055', 770, 870, {
+      font: '700 14px "JetBrains Mono", monospace',
+      fill: '#FFFFFF',
+      tracking: '1px',
+    });
+    ctx.restore();
+  },
+
+  // 150x150 Transparent YouTube Video Watermark Corner Bug
+  youtube_watermark() {
+    const W = 150, H = 150;
+    setSize(W, H);
+    const { flower } = globalThis.M3;
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.save();
+    flower(ctx, 75, 75, 68, 8, 22.5);
+    ctx.fillStyle = 'rgba(9, 11, 21, 0.90)';
+    ctx.fill();
+    ctx.strokeStyle = '#FFE08A';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
+
+    drawSculptedR(ctx, 74, 75, 0.30, '#FFF7E8', '#FF2E7E', false);
+  },
+};
+
+window.RENDER_ITEM = async function (key) {
+  await document.fonts.ready;
+  ITEMS[key]();
+  return canvas.toDataURL('image/png').split(',')[1];
+};
+
+window.RENDER_ITEM('youtube_banner');
+</script>
+</body>
+</html>

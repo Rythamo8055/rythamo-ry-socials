@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+<defs>
+<clipPath id="canvas_clip"><rect x="0" y="0" width="1080" height="1350"/></clipPath>
+<filter id="grain_fx" x="0%" y="0%" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="3" stitchTiles="stitch" result="noise"/><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.055 0"/></filter>
+<filter id="soft_glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="58"/></filter>
+<filter id="card_shadow" x="-15%" y="-15%" width="130%" height="130%"><feDropShadow dx="0" dy="14" stdDeviation="20" flood-color="#000000" flood-opacity="0.32"/></filter>
+</defs>
+<g clip-path="url(#canvas_clip)">
+<rect width="1080" height="1350" fill="#091711"/>
+<rect x="72.0" y="34.0" width="95.1" height="8.0" fill="#4EF59E" rx="4.0" opacity="0.620"/>
+<rect x="177.1" y="34.0" width="95.1" height="8.0" fill="#4EF59E" rx="4.0" opacity="0.620"/>
+<rect x="282.2" y="34.0" width="95.1" height="8.0" fill="#4EF59E" rx="4.0" opacity="0.620"/>
+<rect x="387.3" y="32.5" width="95.1" height="11.0" fill="#4EF59E" rx="5.5"/>
+<rect x="492.4" y="34.5" width="95.1" height="7.0" fill="#FFFFFF" rx="3.5" opacity="0.200"/>
+<rect x="597.6" y="34.5" width="95.1" height="7.0" fill="#FFFFFF" rx="3.5" opacity="0.200"/>
+<rect x="702.7" y="34.5" width="95.1" height="7.0" fill="#FFFFFF" rx="3.5" opacity="0.200"/>
+<rect x="807.8" y="34.5" width="95.1" height="7.0" fill="#FFFFFF" rx="3.5" opacity="0.200"/>
+<rect x="912.9" y="34.5" width="95.1" height="7.0" fill="#FFFFFF" rx="3.5" opacity="0.200"/>
+<path d="M 967.59 -13.84 C 988.17 -21.92, 1006.22 -18.08, 1021.74 -2.33 L 1029.84 5.89 C 1042.66 18.90, 1057.44 29.06, 1074.18 36.36 L 1084.75 40.98 C 1105.02 49.82, 1115.07 65.30, 1114.91 87.41 L 1114.82 98.94 C 1114.68 117.21, 1117.95 134.85, 1124.63 151.85 L 1128.84 162.59 C 1136.92 183.17, 1133.08 201.22, 1117.33 216.74 L 1109.11 224.84 C 1096.10 237.66, 1085.94 252.44, 1078.64 269.18 L 1074.02 279.75 C 1065.18 300.02, 1049.70 310.07, 1027.59 309.91 L 1016.06 309.82 C 997.79 309.68, 980.15 312.95, 963.15 319.63 L 952.41 323.84 C 931.83 331.92, 913.78 328.08, 898.26 312.33 L 890.16 304.11 C 877.34 291.10, 862.56 280.94, 845.82 273.64 L 835.25 269.02 C 814.98 260.18, 804.93 244.70, 805.09 222.59 L 805.18 211.06 C 805.32 192.79, 802.05 175.15, 795.37 158.15 L 791.16 147.41 C 783.08 126.83, 786.92 108.78, 802.67 93.26 L 810.89 85.16 C 823.90 72.34, 834.06 57.56, 841.36 40.82 L 845.98 30.25 C 854.82 9.98, 870.30 -0.07, 892.41 0.09 L 903.94 0.18 C 922.21 0.32, 939.85 -2.95, 956.85 -9.63 L 967.59 -13.84 Z" fill="none" stroke="#4EF59E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.140"/>
+<path d="M 188.52 1109.35 C 232.41 1100.21, 249.79 1117.59, 240.65 1161.48 L 230.31 1211.19 C 227.70 1223.73, 227.70 1236.27, 230.31 1248.81 L 240.65 1298.52 C 249.79 1342.41, 232.41 1359.79, 188.52 1350.65 L 138.81 1340.31 C 126.27 1337.70, 113.73 1337.70, 101.19 1340.31 L 51.48 1350.65 C 7.59 1359.79, -9.79 1342.41, -0.65 1298.52 L 9.69 1248.81 C 12.30 1236.27, 12.30 1223.73, 9.69 1211.19 L -0.65 1161.48 C -9.79 1117.59, 7.59 1100.21, 51.48 1109.35 L 101.19 1119.69 C 113.73 1122.30, 126.27 1122.30, 138.81 1119.69 L 188.52 1109.35 Z" fill="none" stroke="#FFE066" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.120"/>
+<text x="72.0" y="140.0" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-weight="900" font-size="84.0" text-anchor="start" letter-spacing="-3.00">SHIPPED</text>
+<text x="72.0" y="224.0" fill="#4EF59E" font-family="Montserrat, sans-serif" font-weight="900" font-size="84.0" text-anchor="start" letter-spacing="-3.00">IN PROD.</text>
+<text x="1008.0" y="116.0" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-weight="900" font-size="36.0" text-anchor="end" letter-spacing="-2.00">Rythamo</text>
+<text x="1008.0" y="142.0" fill="#4EF59E" font-family="Montserrat, sans-serif" font-weight="700" font-size="18.0" text-anchor="end" letter-spacing="0.40">Vishnu</text>
+<path d="M 72.0 517.5 A 227.5 227.5 0 0 1 527.0 517.5 L 527.0 661.0 Q 527.0 705.0 483.0 705.0 L 116.0 705.0 Q 72.0 705.0 72.0 661.0 Z" fill="#4EF59E" filter="url(#card_shadow)"/>
+<text x="300.0" y="392.0" fill="#091711" font-family="&#x27;Source Code Pro&#x27;, monospace" font-weight="700" font-size="20.0" text-anchor="middle" letter-spacing="2.00">SWE INTERN</text>
+<text x="300.0" y="534.0" fill="#091711" font-family="Anton, sans-serif" font-weight="700" font-size="120.0" text-anchor="middle" letter-spacing="-3.00">105</text>
+<text x="300.0" y="596.0" fill="#091711" font-family="Montserrat, sans-serif" font-weight="900" font-size="34.0" text-anchor="middle">HEALTH METRO</text>
+<text x="300.0" y="632.0" fill="#091711" font-family="Montserrat, sans-serif" font-weight="800" font-size="16.0" text-anchor="middle" letter-spacing="1.50">COMMITS SHIPPED</text>
+<path d="M 873.83 360.86 C 928.80 349.43, 950.57 371.20, 939.14 426.17 L 926.18 488.44 C 922.91 504.15, 922.91 519.85, 926.18 535.56 L 939.14 597.83 C 950.57 652.80, 928.80 674.57, 873.83 663.14 L 811.56 650.18 C 795.85 646.91, 780.15 646.91, 764.44 650.18 L 702.17 663.14 C 647.20 674.57, 625.43 652.80, 636.86 597.83 L 649.82 535.56 C 653.09 519.85, 653.09 504.15, 649.82 488.44 L 636.86 426.17 C 625.43 371.20, 647.20 349.43, 702.17 360.86 L 764.44 373.82 C 780.15 377.09, 795.85 377.09, 811.56 373.82 L 873.83 360.86 Z" fill="#FFE066" filter="url(#card_shadow)"/>
+<text x="788.0" y="434.0" fill="#091711" font-family="&#x27;Source Code Pro&#x27;, monospace" font-weight="700" font-size="18.0" text-anchor="middle" letter-spacing="1.50">GOOGLE PLAY</text>
+<text x="788.0" y="532.0" fill="#091711" font-family="Anton, sans-serif" font-weight="700" font-size="80.0" text-anchor="middle">PROD</text>
+<text x="788.0" y="582.0" fill="#091711" font-family="Montserrat, sans-serif" font-weight="900" font-size="20.0" text-anchor="middle">ACCESS GRANTED</text>
+<text x="788.0" y="616.0" fill="#091711" font-family="&#x27;Source Code Pro&#x27;, monospace" font-weight="700" font-size="15.0" text-anchor="middle">RYTHAMO STUDIO</text>
+<path d="M 124.60 793.05 C 153.13 767.39, 186.54 758.38, 224.82 766.03 L 237.58 768.57 C 275.86 776.22, 314.14 776.22, 352.42 768.57 L 365.18 766.03 C 403.46 758.38, 436.87 767.39, 465.40 793.05 L 474.92 801.61 C 503.45 827.27, 514.24 852.38, 507.28 876.96 L 504.96 885.14 C 498.00 909.72, 498.00 934.28, 504.96 958.86 L 507.28 967.04 C 514.24 991.62, 503.45 1016.73, 474.92 1042.39 L 465.40 1050.95 C 436.87 1076.61, 403.46 1085.62, 365.18 1077.97 L 352.42 1075.43 C 314.14 1067.78, 275.86 1067.78, 237.58 1075.43 L 224.82 1077.97 C 186.54 1085.62, 153.13 1076.61, 124.60 1050.95 L 115.08 1042.39 C 86.55 1016.73, 75.76 991.62, 82.72 967.04 L 85.04 958.86 C 92.00 934.28, 92.00 909.72, 85.04 885.14 L 82.72 876.96 C 75.76 852.38, 86.55 827.27, 115.08 801.61 L 124.60 793.05 Z" fill="#B6C4FF" filter="url(#card_shadow)"/>
+<text x="295.0" y="852.0" fill="#091711" font-family="&#x27;Source Code Pro&#x27;, monospace" font-weight="700" font-size="18.0" text-anchor="middle" letter-spacing="1.80">FREELANCE</text>
+<text x="295.0" y="970.0" fill="#091711" font-family="Anton, sans-serif" font-weight="700" font-size="100.0" text-anchor="middle">3+</text>
+<text x="295.0" y="1022.0" fill="#091711" font-family="Montserrat, sans-serif" font-weight="900" font-size="22.0" text-anchor="middle">CLIENT LAUNCHES</text>
+<path d="M 797.94 737.95 C 827.89 724.13, 852.39 730.69, 871.42 757.63 L 881.35 771.69 C 897.07 793.95, 916.05 812.93, 938.31 828.65 L 952.37 838.58 C 979.31 857.61, 985.87 882.11, 972.05 912.06 L 964.84 927.68 C 953.43 952.43, 946.48 978.37, 943.99 1005.50 L 942.42 1022.64 C 939.41 1055.48, 921.48 1073.41, 888.64 1076.42 L 871.50 1077.99 C 844.37 1080.48, 818.43 1087.43, 793.68 1098.84 L 778.06 1106.05 C 748.11 1119.87, 723.61 1113.31, 704.58 1086.37 L 694.65 1072.31 C 678.93 1050.05, 659.95 1031.07, 637.69 1015.35 L 623.63 1005.42 C 596.69 986.39, 590.13 961.89, 603.95 931.94 L 611.16 916.32 C 622.57 891.57, 629.52 865.63, 632.01 838.50 L 633.58 821.36 C 636.59 788.52, 654.52 770.59, 687.36 767.58 L 704.50 766.01 C 731.63 763.52, 757.57 756.57, 782.32 745.16 L 797.94 737.95 Z" fill="#FF6B6B" filter="url(#card_shadow)"/>
+<text x="788.0" y="846.0" fill="#091711" font-family="&#x27;Source Code Pro&#x27;, monospace" font-weight="700" font-size="17.0" text-anchor="middle" letter-spacing="1.50">EDTECH APP</text>
+<text x="788.0" y="958.0" fill="#FFFFFF" font-family="Anton, sans-serif" font-weight="700" font-size="96.0" text-anchor="middle">75</text>
+<text x="788.0" y="1006.0" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-weight="900" font-size="22.0" text-anchor="middle">FLUTTER + CF</text>
+<rect x="72.0" y="1154.0" width="936.0" height="86.0" fill="#162E22" rx="43.0"/>
+<circle cx="122.0" cy="1197.0" r="16.0" fill="#4EF59E"/>
+<text x="156.0" y="1205.0" fill="#FFFFFF" font-family="Montserrat, sans-serif" font-weight="800" font-size="24.0" text-anchor="start">Google Student Ambassador (Gemini)</text>
+<rect x="860.0" y="1175.0" width="81.9" height="44.0" fill="#4EF59E" rx="22.0"/>
+<text x="901.0" y="1202.6" fill="#091711" font-family="&#x27;Source Code Pro&#x27;, monospace" font-weight="700" font-size="16.0" text-anchor="middle" letter-spacing="1.40">2026</text>
+<text x="72.0" y="1292.0" fill="#4EF59E" font-family="Montserrat, sans-serif" font-weight="800" font-size="16.0" text-anchor="start">Rythamo · Vishnu</text>
+<rect width="1080" height="1350" filter="url(#grain_fx)" opacity="0.85"/>
+</g>
+</svg>
