@@ -8,7 +8,7 @@ Dual flagship sets featuring **both finalized 4K banners** (`C1` & `D2`) paired 
 
 > Electric indigo-to-gold stippled field, concentric `M3.squircle` tunnel rings, `#FFE23B` GitHub highlight bar, floating tech vector icons, and matching `V3` 12-petal `M3.cookie` avatar (`#FFE08A` thin gold outline).
 
-<img src="./final/youtube/C1_with_V3_desktop_mockup.png" alt="C1 Final Banner paired with V3 Mezzotint Cookie Logo" width="100%" />
+<img src="./final/youtube/C1_final_4k_yt_under6mb.jpg" alt="C1 Final 4K Banner (3840x2160)" width="100%" />
 
 | Asset | Resolution | File |
 |---|---|---|
@@ -24,7 +24,7 @@ Dual flagship sets featuring **both finalized 4K banners** (`C1` & `D2`) paired 
 
 > Brushed infrared thermal field, angled obsidian `M3.slanted` plate with champagne rim, recessed milled inner portal trimmed with a thin `3.2px` `#FFE08A` gold line, floating neon tech icons, and the locked 8-petal `M3.flower` avatar (`04B_bold_2_hero`).
 
-<img src="./final/youtube/D2_desktop_mockup.png" alt="D2 Thermal Slanted Banner paired with 8-Petal Flower Logo" width="100%" />
+<img src="./final/youtube/D2_thermal_slanted_icons_2560x1440.png" alt="D2 Thermal Slanted Final Banner (2560x1440)" width="100%" />
 
 | Asset | Resolution | File |
 |---|---|---|

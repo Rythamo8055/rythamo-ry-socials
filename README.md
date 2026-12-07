@@ -18,7 +18,7 @@
 
 Stippled electric indigo-to-gold WebGL2 mezzotint field (`grain-shaders.js`), concentric `M3.squircle` tunnel rings, matte obsidian micro-textured hero plaque, recessed milled-shadow `M3.flower` portal trimmed with a crisp `3.8px` gold outline holding **`04B_bold_2_hero`**, tilted `#FFE23B` GitHub handle highlight bar, and floating vector tech icons paired with **`V3_mezzotint_cookie12`**.
 
-<img src="./final/youtube/C1_with_V3_desktop_mockup.png" alt="C1 Final Banner with V3 Mezzotint Cookie Avatar" width="100%" />
+<img src="./final/youtube/C1_final_4k_yt_under6mb.jpg" alt="C1 Final 4K Banner (3840x2160)" width="100%" />
 
 | Export | Spec | File |
 |---|---|---|
@@ -33,7 +33,7 @@ Stippled electric indigo-to-gold WebGL2 mezzotint field (`grain-shaders.js`), co
 
 Rebuilt from the clean `D1` hardware-milled obsidian `M3.slanted` plate + thin `3.2px` gold `M3.flower` contour, upgraded by removing wiggly waves, adding the `#FFE23B` GitHub handle marker, and framing brushed infrared wings with matching neon tech vector icons.
 
-<img src="./final/youtube/D2_desktop_mockup.png" alt="D2 Upgraded Thermal Slanted Desktop Mockup" width="100%" />
+<img src="./final/youtube/D2_thermal_slanted_icons_2560x1440.png" alt="D2 Upgraded Thermal Slanted Banner (2560x1440)" width="100%" />
 
 | Export | Spec | File |
 |---|---|---|
