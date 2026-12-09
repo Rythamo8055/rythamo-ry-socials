@@ -1,0 +1,87 @@
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "@id": "https://rythamo.qzz.io/about#profilepage",
+  "url": "https://rythamo.qzz.io/about",
+  "name": "Rythamo (Vishnu Vardhan M)",
+  "description": "About Rythamo (Vishnu Vardhan M), an AI systems and fullstack engineer from India.",
+  "dateModified": "2026-12-09",
+  "mainEntity": {
+    "@type": "Person",
+    "@id": "https://rythamo.qzz.io/#person",
+    "name": "Vishnu Vardhan M",
+    "alternateName": ["Rythamo", "Ry", "Rythamo8055"],
+    "givenName": "Vishnu Vardhan",
+    "familyName": "M",
+    "jobTitle": "AI Systems and Fullstack Engineer",
+    "description": "Rythamo (Vishnu Vardhan M) is an AI systems and fullstack engineer who builds eval-gated agents, writes zero-bloat code, and directs motion. He is a final-year B.Tech CSE student (2027 batch) at Malla Reddy Engineering College and the founder of Rythamo Studio.",
+    "url": "https://rythamo.qzz.io/",
+    "sameAs": [
+      "https://vishnuvardhanm.vercel.app/",
+      "https://github.com/Rythamo8055",
+      "https://www.linkedin.com/in/vishnu-vardhan8055",
+      "https://peerlist.io/rythamo",
+      "https://news.ycombinator.com/user?id=Rythamo",
+      "https://rythamofreelance.vercel.app/"
+    ],
+    "alumniOf": {
+      "@type": "CollegeOrUniversity",
+      "name": "Malla Reddy Engineering College"
+    },
+    "worksFor": {
+      "@type": "Organization",
+      "name": "Rythamo Studio",
+      "url": "https://rythamofreelance.vercel.app/"
+    },
+    "address": {
+      "@type": "PostalAddress",
+      "addressRegion": "Andhra Pradesh",
+      "addressCountry": "IN"
+    },
+    "nationality": "Indian",
+    "knowsAbout": [
+      "Agentic AI",
+      "Large language model orchestration",
+      "Retrieval-augmented generation",
+      "Hybrid search",
+      "LangGraph",
+      "Google Agent Development Kit",
+      "Python",
+      "FastAPI",
+      "Next.js",
+      "TypeScript",
+      "React",
+      "PostgreSQL",
+      "Docker",
+      "AWS",
+      "Flutter",
+      "Rust",
+      "Tauri"
+    ],
+    "hasOccupation": {
+      "@type": "Occupation",
+      "name": "AI Systems Engineer",
+      "occupationLocation": {
+        "@type": "Country",
+        "name": "India"
+      },
+      "skills": "Agentic AI, RAG, FastAPI, Next.js, Flutter, Rust"
+    },
+    "subjectOf": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Rythamo Day",
+        "applicationCategory": "HealthApplication",
+        "operatingSystem": "Android",
+        "description": "A local-first Flutter wellness journal by Rythamo (Vishnu Vardhan M) with daily prompts, mood tracking, streaks, and Catppuccin themes."
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "File Janitor",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Windows, macOS, Linux",
+        "description": "An offline duplicate finder by Rythamo (Vishnu Vardhan M), built with Tauri and Rust."
+      }
+    ]
+  }
+}

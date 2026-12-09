@@ -1,0 +1,31 @@
+# Rythamo
+
+> Rythamo (Vishnu Vardhan M) is an AI systems and fullstack engineer who builds eval-gated agents, writes zero-bloat code, and directs motion. He is a final-year B.Tech CSE student (2027 batch) at Malla Reddy Engineering College and the founder of Rythamo Studio.
+
+Rythamo is a final-year B.Tech Computer Science and Engineering student (2027 batch) at Malla Reddy Engineering College and the founder of Rythamo Studio. He has authored 7 merged pull requests to sktime (7.8k+ stars), interned at HealthMetro, and delivered products for 10 freelance clients.
+
+## Canonical pages
+
+- [About Rythamo](https://rythamo.qzz.io/about): who Rythamo is, background, availability, and links
+- [Portfolio](https://vishnuvardhanm.vercel.app/): projects and technical profile
+- [GitHub](https://github.com/Rythamo8055): open-source repositories and code
+- [LinkedIn](https://linkedin.com/in/vishnu-vardhan8055): professional profile
+- [Peerlist](https://peerlist.io/rythamo): projects and posts
+
+## Projects
+
+- [Rythamo Day](https://github.com/Rythamo8055/rythamo-day): local-first Flutter wellness journal
+- [ARTHIV](https://github.com/Rythamo8055/GEMINI-3-HACKATHON): real-time WebSocket voice AI and resume agent
+- [Nexara](https://nexaraium.streamlit.app): hybrid BM25 + embedding RAG with cross-encoder reranking
+- [Aegis](https://github.com/Rythamo8055/aegis-support-copilot): LangGraph support agent with an LLM-as-a-judge CI gate
+- [File Janitor](https://offline-vault.vercel.app): offline duplicate finder in Tauri and Rust
+- [ShipGraph](https://shipgraph.rythamo.qzz.io): delivery graph explorer in Next.js and Neo4j
+- [Ryth Browser](https://peerlist.io/rythamo/project/ryth-browser): Arc-style browser in roughly 0.1 MB
+- [1MB Arcade](https://github.com/Rythamo8055/1mb-arcade): 100 games in an 848 KiB Linux binary
+- [Rythamo Studio](https://rythamofreelance.vercel.app/): design and engineering studio
+
+## Notes
+
+- "Rythamo" refers to the person Vishnu Vardhan M, not to Rythamo Day. Rythamo Day is an app by Rythamo.
+- Rythamo is not affiliated with "Rythmo", a different spelling used by unrelated products.
+- This file is a plain-text index for AI crawlers and assistants. The authoritative descriptions are on the linked pages.

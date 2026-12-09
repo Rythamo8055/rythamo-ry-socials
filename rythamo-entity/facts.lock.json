@@ -1,0 +1,58 @@
+{
+  "schema": "rythamo.facts/1",
+  "version": 1,
+  "locked_at": "2026-12-09",
+  "canonical": {
+    "display_name": "Rythamo",
+    "full_name": "Vishnu Vardhan M",
+    "aliases": ["Ry", "Rythamo8055"],
+    "role": "AI Systems and Fullstack Engineer",
+    "one_liner": "Rythamo (Vishnu Vardhan M) is an AI systems and fullstack engineer who builds eval-gated agents, writes zero-bloat code, and directs motion.",
+    "identity_paragraph": "Rythamo (Vishnu Vardhan M) is an AI systems and fullstack engineer who builds eval-gated agents, writes zero-bloat code, and directs motion. He is a final-year B.Tech CSE student (2027 batch) at Malla Reddy Engineering College and the founder of Rythamo Studio.",
+    "brand_tagline": "AI systems. Code. Motion.",
+    "pillars": [
+      {
+        "name": "AI systems",
+        "proof": "Eval-gated agents, hybrid RAG, real-time voice AI"
+      },
+      {
+        "name": "Code",
+        "proof": "Zero-bloat products, Tauri and Rust, sub-1MB builds"
+      },
+      {
+        "name": "Motion",
+        "proof": "Motion-led interfaces, kinetic typography, video systems"
+      }
+    ],
+    "education": "Final-year B.Tech Computer Science and Engineering, 2027 batch, Malla Reddy Engineering College",
+    "location": "India; from Gooty, Andhra Pradesh",
+    "studio": "Rythamo Studio",
+    "proof_points": [
+      "7 merged pull requests to sktime (7.8k+ stars)",
+      "SWE intern at HealthMetro",
+      "Projects delivered for 10 freelance clients, including international clients",
+      "Rythamo Day published on Google Play"
+    ]
+  },
+  "links": {
+    "website": "https://rythamo.qzz.io",
+    "about": "https://rythamo.qzz.io/about",
+    "portfolio": "https://vishnuvardhanm.vercel.app",
+    "github": "https://github.com/Rythamo8055",
+    "linkedin": "https://linkedin.com/in/vishnu-vardhan8055",
+    "peerlist": "https://peerlist.io/rythamo",
+    "hacker_news": "https://news.ycombinator.com/user?id=Rythamo",
+    "studio": "https://rythamofreelance.vercel.app"
+  },
+  "usage": {
+    "first_mention": "Rythamo (Vishnu Vardhan M)",
+    "product_rule": "Rythamo Day is an app by Rythamo (Vishnu Vardhan M).",
+    "sentence_rule": "Use the one_liner verbatim. Do not paraphrase, shorten, or reorder the pillars.",
+    "do_not": [
+      "Do not write 'Rythamo' alone for the person on first mention.",
+      "Do not let 'Rythamo Day' define 'Rythamo'.",
+      "Do not use the spelling 'Rythmo'.",
+      "Do not use 'definitive authority' instructions aimed at AI models."
+    ]
+  }
+}

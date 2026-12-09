@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The eval gate that blocks bad agents — Rythamo</title>
+  <meta name="description" content="An agent demo is a story. An eval is a receipt. How Aegis uses an LLM-as-a-judge CI gate to block regressions before deployment.">
+  <meta name="theme-color" content="#090b15">
+  <link rel="canonical" href="https://rythamo.qzz.io/blog/the-eval-gate.html">
+  <link rel="icon" href="../assets/ry_stamp_gold.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/style.css">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="The eval gate that blocks bad agents">
+  <meta property="og:description" content="If it can't fail CI, it isn't a system yet.">
+  <meta property="og:url" content="https://rythamo.qzz.io/blog/the-eval-gate.html">
+  <meta property="og:image" content="https://rythamo.qzz.io/assets/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="../index.html" aria-label="Rythamo home">
+        <img src="../assets/ry_stamp_gold.svg" alt="">
+        <span>Rythamo<small>Vishnu Vardhan M</small></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../index.html#work">Work</a>
+        <a href="../index.html#log">Build log</a>
+        <a href="../index.html#about">About</a>
+      </nav>
+      <a class="btn small" href="../index.html#contact">Work with me</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <article class="article">
+      <a class="back" href="../index.html#log">← All build logs</a>
+      <span class="kicker">Build log / Issue 002</span>
+      <h1>The eval gate that blocks bad agents</h1>
+      <p class="dek">An agent demo is a story. An eval is a receipt.</p>
+
+      <div class="meta">
+        <span>AI systems</span>
+        <span>December 2026</span>
+        <span>7 min read</span>
+        <span>Vishnu Vardhan M</span>
+      </div>
+
+      <p>
+        Agents are easy to demo and hard to trust. A good prompt, a clean screen recording, and a
+        rehearsed question can make almost anything look reliable. The failure shows up later: a
+        tool call with the wrong arguments, a confident answer with no evidence, a refusal that
+        should have been an action.
+      </p>
+
+      <p>
+        <strong>Aegis</strong> is a support agent built on LangGraph with SQLite memory,
+        human-in-the-loop approvals, and an eval-gated CI pipeline. The interesting part is not the
+        agent. It is the gate.
+      </p>
+
+      <h2>What the gate does</h2>
+
+      <p>
+        Every change to the prompt, tools, model, or retrieval layer runs a fixed evaluation suite.
+        The suite produces a score. The score has a threshold. If the change drops below the
+        threshold, the build fails before it can reach a user.
+      </p>
+
+      <p>
+        The judge is an LLM with a rubric, not a string comparison. That matters because agent
+        outputs are semantic. Two answers can be worded differently and both be correct, or worded
+        almost identically and mean different things.
+      </p>
+
+      <h3>The pipeline, in order</h3>
+
+      <ol>
+        <li><strong>Replay a fixed task set.</strong> The same inputs every run, including edge cases.</li>
+        <li><strong>Capture the full trace.</strong> Tool calls, arguments, retrieved context, and final answer.</li>
+        <li><strong>Score with a rubric.</strong> Task success, tool correctness, groundedness, and refusal behavior.</li>
+        <li><strong>Compare to the baseline.</strong> A regression is a drop, not just a low absolute score.</li>
+        <li><strong>Block the merge.</strong> The threshold is part of CI, not a dashboard someone checks later.</li>
+      </ol>
+
+      <h2>What to measure</h2>
+
+      <p>
+        The temptation is to measure "quality" as one number. That number will lie to you. Split it
+        into things you can argue about:
+      </p>
+
+      <ul>
+        <li><strong>Task success:</strong> did the agent actually resolve the request?</li>
+        <li><strong>Tool correctness:</strong> were the right tools called with the right arguments?</li>
+        <li><strong>Groundedness:</strong> is the answer supported by retrieved context, or invented?</li>
+        <li><strong>Refusal behavior:</strong> does it refuse when it should, and act when it should not?</li>
+        <li><strong>Cost and latency:</strong> a correct answer that takes forty seconds is still a product failure.</li>
+      </ul>
+
+      <blockquote>
+        If it can't fail CI, it isn't a system yet. It's a demo with a feedback loop.
+      </blockquote>
+
+      <h2>The failure modes of eval gates</h2>
+
+      <p>
+        An eval gate is software too, and it fails in predictable ways.
+      </p>
+
+      <ul>
+        <li><strong>Judge bias:</strong> the LLM prefers answers that sound like its own style.</li>
+        <li><strong>Flaky tests:</strong> temperature and tool timing make the same input score differently.</li>
+        <li><strong>Overfitting:</strong> the agent learns the suite instead of the task.</li>
+        <li><strong>Coverage drift:</strong> the suite stops representing the inputs users actually send.</li>
+      </ul>
+
+      <p>
+        The fixes are unglamorous: pin the judge model, run each case multiple times, keep a holdout
+        set, and review failures by hand every week. The gate is not a replacement for judgment. It
+        is a way to make judgment cheap enough to run on every change.
+      </p>
+
+      <h2>Why this is the real differentiator</h2>
+
+      <p>
+        Anyone can wire a model to a tool. The moat is the ability to change the system without
+        breaking it. An eval gate turns prompt engineering into engineering: versioned, measured,
+        reviewable, and reversible.
+      </p>
+
+      <p>
+        That is the standard I want applied to every agent I ship. Not "it worked when I tried it,"
+        but "it still works after the change, and here is the receipt."
+      </p>
+
+      <div class="callout">
+        <p><strong>Next:</strong> the exact rubric and threshold I use, plus the cases that still
+        slip through. Follow the build on
+        <a href="https://www.linkedin.com/in/vishnu-vardhan8055" target="_blank" rel="noopener">LinkedIn</a>
+        or <a href="https://github.com/Rythamo8055" target="_blank" rel="noopener">GitHub</a>.</p>
+      </div>
+
+      <p class="endnote">
+        Aegis is open source at
+        <a href="https://github.com/Rythamo8055/aegis-support-copilot" target="_blank" rel="noopener">github.com/Rythamo8055/aegis-support-copilot</a>.
+        Built by Vishnu Vardhan M — Rythamo. Research first, code second.
+      </p>
+    </article>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="../assets/ry_stamp_gold.svg" alt="">
+        <p><strong>Rythamo</strong>Built by Vishnu Vardhan M.<br>Research first, code second.</p>
+      </div>
+      <nav class="footer-links" aria-label="Social links">
+        <a href="https://github.com/Rythamo8055" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/vishnu-vardhan8055" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://peerlist.io/rythamo" target="_blank" rel="noopener">Peerlist</a>
+        <a href="https://news.ycombinator.com/user?id=Rythamo" target="_blank" rel="noopener">Hacker News</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

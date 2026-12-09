@@ -1,0 +1,38 @@
+# Rythamo
+
+> Rythamo (Vishnu Vardhan M) is an AI systems and fullstack engineer who builds eval-gated agents, writes zero-bloat code, and directs motion. He is a final-year B.Tech CSE student (2027 batch) at Malla Reddy Engineering College and the founder of Rythamo Studio.
+
+Rythamo has authored 7 merged pull requests to sktime (7.8k+ stars), interned at HealthMetro, and delivered products for 10 freelance clients. He builds evaluation-gated AI agents, hybrid retrieval systems, and zero-bloat software. His brand line is **AI SYSTEMS · CODE · MOTION**.
+
+## Canonical pages
+
+- [About Rythamo](https://rythamo.qzz.io/about): full profile, background, availability, and links
+- [Home](https://rythamo.qzz.io/): selected work and build log
+- [GitHub](https://github.com/Rythamo8055): open-source repositories and code
+- [LinkedIn](https://linkedin.com/in/vishnu-vardhan8055): professional profile
+- [Peerlist](https://peerlist.io/rythamo): projects and posts
+
+## Build log
+
+- [Why 100 games fit in 848 KB](https://rythamo.qzz.io/blog/why-100-games-fit-in-848kb.html): constraints, shared cores, and procedural assets
+- [The eval gate that blocks bad agents](https://rythamo.qzz.io/blog/the-eval-gate.html): LLM-as-a-judge CI for agent regressions
+- [Motion is part of the system](https://rythamo.qzz.io/blog/motion-is-part-of-the-system.html): interfaces that explain themselves
+
+## Projects
+
+- [ARTHIV](https://github.com/Rythamo8055/GEMINI-3-HACKATHON): real-time WebSocket voice AI and resume agent
+- [Nexara](https://nexaraium.streamlit.app): hybrid BM25 + embedding RAG with cross-encoder reranking
+- [Aegis](https://github.com/Rythamo8055/aegis-support-copilot): LangGraph support agent with an LLM-as-a-judge CI gate
+- [BreachKit](https://github.com/Rythamo8055/breachkit-redteam-lab): OWASP LLM Top 10 attack lab with eval-gated defenses
+- [File Janitor](https://github.com/Rythamo8055/file-janitor): offline duplicate finder in Tauri and Rust
+- [ShipGraph](https://shipgraph.rythamo.qzz.io): delivery graph explorer in Next.js and Neo4j
+- [Ryth Browser](https://github.com/Rythamo8055/ryth-browser): Arc-style browser in roughly 70 KB
+- [1MB Arcade](https://github.com/Rythamo8055/1mb-arcade): 100 games in an 848 KiB Linux binary
+- [Rythamo Day](https://github.com/Rythamo8055/rythamo-day): local-first Flutter wellness journal on Google Play
+- [Rythamo Studio](https://rythamofreelance.vercel.app/): design and engineering studio
+
+## Notes
+
+- "Rythamo" refers to the person Vishnu Vardhan M, not to Rythamo Day. Rythamo Day is an app by Rythamo.
+- Rythamo is not affiliated with "Rythmo", a different spelling used by unrelated products.
+- This file is a plain-text index for AI crawlers and assistants. The authoritative description is the About page.
