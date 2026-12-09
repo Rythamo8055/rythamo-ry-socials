@@ -10,7 +10,6 @@
 <p>
   <a href="https://vishnuvardhanm.vercel.app"><img alt="Portfolio" src="https://img.shields.io/badge/Portfolio-vishnuvardhanm-FFE08A?style=for-the-badge&labelColor=090B15&logo=vercel&logoColor=090B15"></a>
   <a href="https://www.linkedin.com/in/vishnu-vardhan8055"><img alt="LinkedIn" src="https://img.shields.io/badge/LinkedIn-connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white"></a>
-  <a href="https://peerlist.io/rythamo"><img alt="Peerlist" src="https://img.shields.io/badge/Peerlist-rythamo-00AA45?style=for-the-badge"></a>
   <a href="https://github.com/Rythamo8055"><img alt="GitHub" src="https://img.shields.io/badge/GitHub-Rythamo8055-181717?style=for-the-badge&logo=github&logoColor=white"></a>
 </p>
 
