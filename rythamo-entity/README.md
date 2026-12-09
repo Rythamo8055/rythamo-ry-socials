@@ -16,6 +16,8 @@ The goal: make **Rythamo = Vishnu Vardhan M, AI systems engineer** the dominant,
 | `llms.txt` | Plain-text map for AI crawlers | Site root: `rythamo.qzz.io/llms.txt` |
 | `creator-portfolio-analysis.md` | 14 creators, patterns, and gaps | Strategy reference |
 | `route-b-blueprint.md` | Build-in-public plan and cadence | Execution playbook |
+| `GITHUB-README.md` | M3 Expressive profile README | Copy to the `Rythamo8055/Rythamo8055` repo |
+| `readme/` | 14 generated SVG panels + generator | Images for the profile README |
 | `portfolio/` | Working homepage, about page, and 3 posts | Deploy at `rythamo.qzz.io` |
 | `rollout-checklist.md` | 30-day execution plan | Work through in order |
 
